@@ -16,7 +16,7 @@ git pull origin develop
 git checkout -b feature/nombre-funcionalidad
 ```
 
-### Nueva funcionalidad
+### Commitear
 
 ```bash
 git add .
@@ -24,7 +24,7 @@ git commit -m "<prefijo>: descripción de lo realizado"
 git push origin <feature/nombre-funcionalidad>
 ```
 
-## Convención de commits
+## Prefijos de commits
 
 | Prefijo     | Uso                                          |
 |-------------|----------------------------------------------|
