@@ -1,4 +1,14 @@
-class Disponibilidad {
+const DiaSemana = {
+    LUNES: "LUNES",
+    MARTES: "MARTES",
+    MIERCOLES: "MIERCOLES",
+    JUEVES: "JUEVES",
+    VIERNES: "VIERNES",
+    SABADO: "SABADO",
+    DOMINGO: "DOMINGO",
+};
+
+class DisponibilidadHoraria {
     constructor(id, medicoId, diaSemana, horaDesde, horaHasta) {
         this.id = id;
         this.medicoId = medicoId;
@@ -8,4 +18,4 @@ class Disponibilidad {
     }
 }
 
-module.exports = Disponibilidad;
+module.exports = {DisponibilidadHoraria, DiaSemana};
