@@ -11,4 +11,4 @@ class Medico {
     }
 }
 
-module.exports = { Medico };
+module.exports = Medico;

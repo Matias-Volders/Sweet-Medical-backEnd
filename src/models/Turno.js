@@ -20,4 +20,4 @@ class Turno {
     }
 }
 
-module.exports = {Turno, EstadoTurno};
+module.exports = Turno;

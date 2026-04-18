@@ -1,5 +1,5 @@
-const repo = require("../../../../sweet-medical/src/repositories/turnoRepository");
-const disponibilidadRepo = require("../../../../sweet-medical/src/repositories/disponibilidadRepository");
+const repo = require("../repositories/turnoRepository");
+const disponibilidadRepo = require("../repositories/disponibilidadRepository");
 
 const DIAS_SEMANA = [
     "domingo",
