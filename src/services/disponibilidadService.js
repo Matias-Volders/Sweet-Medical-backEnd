@@ -1,4 +1,4 @@
-const repo = require("../../../../sweet-medical/src/repositories/disponibilidadRepository");
+const repo = require("../repositories/disponibilidadRepository");
 
 const DIAS_VALIDOS = [  //array con los dias de la semana
     "lunes",

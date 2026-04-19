@@ -18,4 +18,4 @@ class DisponibilidadHoraria {
     }
 }
 
-module.exports = {DisponibilidadHoraria, DiaSemana};
+module.exports = DisponibilidadHoraria;
