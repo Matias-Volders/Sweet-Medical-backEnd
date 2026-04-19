@@ -1,38 +1,7 @@
 const repo = require("../repositories/turnoRepository");
 const disponibilidadRepo = require("../repositories/disponibilidadRepository");
-
-const DIAS_SEMANA = [
-    "domingo",
-    "lunes",
-    "martes",
-    "miercoles",
-    "jueves",
-    "viernes",
-    "sabado"
-];
-
-const normalizarDia = (dia) => {
-    const limpio = dia.trim().toLowerCase();
-
-    if (limpio === "miércoles") return "miercoles";
-    if (limpio === "sábado") return "sabado";
-
-    return limpio;
-};
-
-const horaAMinutos = (hora) => {
-    if (!/^\d{2}:\d{2}$/.test(hora)) {
-        throw new Error("La hora debe tener formato HH:MM");
-    }
-
-    const [horas, minutos] = hora.split(":").map(Number);
-
-    if (horas < 0 || horas > 23 || minutos < 0 || minutos > 59) {
-        throw new Error("Hora inválida");
-    }
-
-    return horas * 60 + minutos;
-};
+const { normalizarDia, obtenerDiaDeFecha } = require("../utils/dateUtils");
+const { horaAMinutos } = require("../utils/timeUtils");
 
 const getDisponibilidades = () => disponibilidadRepo.getAll(); ///obtengo las disponibilidades
 
@@ -71,7 +40,7 @@ const createTurno = (turno) => {  //empiezo a validar que los campos esten bien
         throw new Error("No se puede reservar un turno en el pasado");
     }
 
-    const diaTurno = DIAS_SEMANA[fecha.getDay()];
+    const diaTurno = obtenerDiaDeFecha(fecha);
     const horaTurno = fecha.getHours() * 60 + fecha.getMinutes();
 
     const disponibilidadValida = getDisponibilidades().some((disp) => { // chequeo que los datos que tengo puedan caber en una disponibilidad existente

@@ -1,43 +1,10 @@
 const repo = require("../repositories/disponibilidadRepository");
+const { normalizarDia, DIAS_SEMANA } = require("../utils/dateUtils");
+const { horaAMinutos } = require("../utils/timeUtils");
 
-const DIAS_VALIDOS = [  //array con los dias de la semana
-    "lunes",
-    "martes",
-    "miercoles",
-    "jueves",
-    "viernes",
-    "sabado",
-    "domingo"
-];
 
 const getDisponibilidades = () => repo.getAll();
 
-const normalizarDia = (dia) => {      /// no usamos tilde todoo en minuscula
-    if (!dia || typeof dia !== "string") {
-        throw new Error("El diaSemana es obligatorio");
-    }
-
-    const limpio = dia.trim().toLowerCase();
-
-    if (limpio === "miércoles") return "miercoles";
-    if (limpio === "sábado") return "sabado";
-
-    return limpio;
-};
-
-const horaAMinutos = (hora) => {  // nos fijamos que la hora cumpla con lo indicado
-    if (!/^\d{2}:\d{2}$/.test(hora)) {
-        throw new Error("La hora debe tener formato HH:MM");
-    }
-
-    const [horas, minutos] = hora.split(":").map(Number);
-
-    if (horas < 0 || horas > 23 || minutos < 0 || minutos > 59) {
-        throw new Error("Hora inválida");
-    }
-
-    return horas * 60 + minutos;
-};
 
 const createDisponibilidad = (disp) => {  //creamos la disponibilidad
     if (disp.medicoId === undefined || disp.medicoId === null || disp.medicoId === "") {
@@ -46,7 +13,7 @@ const createDisponibilidad = (disp) => {  //creamos la disponibilidad
 
     const diaNormalizado = normalizarDia(disp.diaSemana); //llamamos a normalizar dia
 
-    if (!DIAS_VALIDOS.includes(diaNormalizado)) {
+    if (!DIAS_SEMANA.includes(diaNormalizado)) {
         throw new Error("Dia de semana inválido");
     }
 
