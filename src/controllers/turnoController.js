@@ -5,6 +5,15 @@ const getTurnos = (req, res) => {  //llamo al services y obtengo la respuesta
     res.json(service.getTurnos());  //la repuesta va en un json
 };
 
+const getTurnoById = (req, res) => {
+    try {
+        const turno = service.getTurnoById(req.params.id);
+        res.json(turno);
+    } catch (error) {
+        res.status(404).json({ error: error.message });
+    }
+};
+
 const createTurno = (req, res) => {   //usamos try and cath para manejar errores y que no se rompa el server
     try {
         const { medicoId, pacienteId, fechaHora } = req.body; //leeo datos del cliente
@@ -34,4 +43,4 @@ const deleteTurno = (req, res) => { //elimino los turnos
     }
 };
 
-module.exports = { getTurnos, createTurno, deleteTurno };
+module.exports = { getTurnos, getTurnoById, createTurno, deleteTurno };
