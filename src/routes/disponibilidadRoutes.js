@@ -6,5 +6,6 @@ router.get("/", controller.getDisponibilidades);
 router.get("/:id", controller.getDisponibilidadById);
 router.post("/", controller.createDisponibilidad);
 router.delete("/:id", controller.deleteDisponibilidad);
+router.patch("/:id", controller.updateDisponibilidad);
 
 module.exports = router;

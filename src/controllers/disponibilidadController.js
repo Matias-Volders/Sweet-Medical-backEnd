@@ -44,5 +44,13 @@ const deleteDisponibilidad = (req, res) => {
     }
 };
 
-module.exports = { getDisponibilidades, getDisponibilidadById, createDisponibilidad, deleteDisponibilidad
+const updateDisponibilidad = (req, res) => {
+    try {
+        const result = service.updateDisponibilidad(req.params.id, req.body);
+        res.status(200).json(result);
+    } catch (error) {
+        res.status(400).json({ error: error.message });
+    }
 };
+
+module.exports = { getDisponibilidades, getDisponibilidadById, createDisponibilidad, deleteDisponibilidad, updateDisponibilidad };

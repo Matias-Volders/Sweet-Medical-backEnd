@@ -61,9 +61,35 @@ const deleteDisponibilidad = (id) => {  // chequeamos que exista y luego mandamo
     repo.remove(id);
 };
 
+const updateDisponibilidad = (id, data) => {
+    const disp = repo.getById(id);
+
+    if (!disp){
+        throw new Error("Disponibilidad no encontrada");
+    }
+
+    const diaNormalizado = normalizarDia(disp.diaSemana);
+
+    if (!DIAS_SEMANA.includes(diaNormalizado)) {
+        throw new Error("Dia de semana inválido");
+    }
+
+    const desde = horaAMinutos(disp.horaDesde);
+    const hasta = horaAMinutos(disp.horaHasta);
+
+    if (desde >= hasta) {  //una validacion mas para que tenga sentido los horarios
+        throw new Error("horaDesde debe ser menor que horaHasta");
+    }
+
+    disp.diaSemana = diaNormalizado;
+
+    return repo.update(id, data);
+};
+
 module.exports = {  //exportamos para que los demas modulos puedan usarnos
     getDisponibilidades,
     getDisponibilidadById,
     createDisponibilidad,
-    deleteDisponibilidad
+    deleteDisponibilidad,
+    updateDisponibilidad
 };
