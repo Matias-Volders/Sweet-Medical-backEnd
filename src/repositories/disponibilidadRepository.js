@@ -1,19 +1,9 @@
 
 const disponibilidades = [
-    {
-        id: "1",
-        medicoId: "1",
-        diaSemana: "lunes",
-        horaDesde: "09:00",
-        horaHasta: "12:00"
-    },
-    {
-        id: "2",
-        medicoId: "1",
-        diaSemana: "martes",
-        horaDesde: "10:00",
-        horaHasta: "13:00"
-    }
+    { id: "1", medicoId: "1", diaSemana: "lunes",   horaDesde: "09:00", horaHasta: "12:00" },
+    { id: "2", medicoId: "1", diaSemana: "martes",  horaDesde: "10:00", horaHasta: "13:00" },
+    { id: "3", medicoId: "2", diaSemana: "lunes",   horaDesde: "08:00", horaHasta: "15:00" },  // ← esto
+    { id: "4", medicoId: "2", diaSemana: "domingo", horaDesde: "09:00", horaHasta: "11:00" },  // ← y esto
 ];
 
 const getAll = () => disponibilidades;
