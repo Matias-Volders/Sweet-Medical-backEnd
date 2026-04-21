@@ -74,8 +74,8 @@ const updateDisponibilidad = (id, data) => {
         throw new Error("Dia de semana inválido");
     }
 
-    const desde = horaAMinutos(disp.horaDesde);
-    const hasta = horaAMinutos(disp.horaHasta);
+    const desde = horaAMinutos(data.horaDesde ?? disp.horaDesde);
+    const hasta = horaAMinutos(data.horaHasta ?? disp.horaHasta);
 
     if (desde >= hasta) {  //una validacion mas para que tenga sentido los horarios
         throw new Error("horaDesde debe ser menor que horaHasta");
