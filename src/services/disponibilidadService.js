@@ -1,7 +1,7 @@
 const repo = require("../repositories/disponibilidadRepository");
 const { normalizarDia, DIAS_SEMANA } = require("../utils/dateUtils");
 const { horaAMinutos } = require("../utils/timeUtils");
-
+const Disponibilidad = require("../models/disponibilidad");
 
 const getDisponibilidades = () => repo.getAll();
 
@@ -15,7 +15,16 @@ const getDisponibilidadById = (id) => {
     return disponibilidad;
 };
 
-const createDisponibilidad = (disp) => {  //creamos la disponibilidad
+const createDisponibilidad = (data) => {  //creamos la disponibilidad
+
+    const disp = new Disponibilidad(
+        Date.now().toString(), //aca generamos el id
+        data.medicoId,
+        data.diaSemana,
+        data.horaDesde,
+        data.horaHasta
+    );
+
     if (disp.medicoId === undefined || disp.medicoId === null || disp.medicoId === "") {
         throw new Error("El medicoId es obligatorio"); //primera validacion
     }
@@ -68,20 +77,18 @@ const updateDisponibilidad = (id, data) => {
         throw new Error("Disponibilidad no encontrada");
     }
 
-    const diaNormalizado = normalizarDia(disp.diaSemana);
+    const diaNormalizado = normalizarDia(data.diaSemana ?? disp.diaSemana);
 
     if (!DIAS_SEMANA.includes(diaNormalizado)) {
         throw new Error("Dia de semana inválido");
     }
 
-    const desde = horaAMinutos(disp.horaDesde);
-    const hasta = horaAMinutos(disp.horaHasta);
+    const desde = horaAMinutos(data.horaDesde ?? disp.horaDesde);
+    const hasta = horaAMinutos(data.horaHasta ?? disp.horaHasta);
 
     if (desde >= hasta) {  //una validacion mas para que tenga sentido los horarios
         throw new Error("horaDesde debe ser menor que horaHasta");
     }
-
-    disp.diaSemana = diaNormalizado;
 
     return repo.update(id, data);
 };
