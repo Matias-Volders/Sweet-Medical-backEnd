@@ -12,6 +12,17 @@ const DIAS_VALIDOS = [  //array con los dias de la semana
 
 const getDisponibilidades = () => repo.getAll();
 
+const getDisponibilidadById = (id) => {
+    const disponibilidad = repo.getById(id);
+
+    if (!disponibilidad) {
+        throw new Error("Disponibilidad no encontrada");
+    }
+
+    return disponibilidad;
+};
+
+
 const normalizarDia = (dia) => {      /// no usamos tilde todoo en minuscula
     if (!dia || typeof dia !== "string") {
         throw new Error("El diaSemana es obligatorio");
@@ -87,6 +98,7 @@ const deleteDisponibilidad = (id) => {  // chequeamos que exista y luego mandamo
 
 module.exports = {  //exportamos para que los demas modulos puedan usarnos
     getDisponibilidades,
+    getDisponibilidadById,
     createDisponibilidad,
     deleteDisponibilidad
 };
