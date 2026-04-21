@@ -7,7 +7,7 @@ const getDisponibilidades = () => disponibilidadRepo.getAll(); ///obtengo las di
 
 const getTurnos = () => repo.getAll(); //obtengo los turnos
 
-/*const getTurnoById = (id) => { //obtengo por id
+const getTurnoById = (id) => { //obtengo por id
     const turno = repo.getById(id);
 
     if (!turno) {
@@ -15,7 +15,7 @@ const getTurnos = () => repo.getAll(); //obtengo los turnos
     }
 
     return turno;
-};*/
+};
 
 const createTurno = (turno) => {  //empiezo a validar que los campos esten bien
     if (turno.medicoId === undefined || turno.medicoId === null || turno.medicoId === "") {
@@ -93,4 +93,4 @@ const deleteTurno = (id) => { //se busca el turno y si existe se borra
     repo.remove(id);
 };
 
-module.exports = { getTurnos, createTurno, deleteTurno }; //agregar el get by id
+module.exports = { getTurnos, getTurnoById, createTurno, deleteTurno };

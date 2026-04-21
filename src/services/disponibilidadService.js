@@ -5,6 +5,17 @@ const { horaAMinutos } = require("../utils/timeUtils");
 
 const getDisponibilidades = () => repo.getAll();
 
+const getDisponibilidadById = (id) => {
+    const disponibilidad = repo.getById(id);
+
+    if (!disponibilidad) {
+        throw new Error("Disponibilidad no encontrada");
+    }
+
+    return disponibilidad;
+};
+
+
 
 const createDisponibilidad = (disp) => {  //creamos la disponibilidad
     if (disp.medicoId === undefined || disp.medicoId === null || disp.medicoId === "") {
@@ -54,6 +65,7 @@ const deleteDisponibilidad = (id) => {  // chequeamos que exista y luego mandamo
 
 module.exports = {  //exportamos para que los demas modulos puedan usarnos
     getDisponibilidades,
+    getDisponibilidadById,
     createDisponibilidad,
     deleteDisponibilidad
 };

@@ -5,6 +5,15 @@ const getDisponibilidades = (req, res) => { // se obtiene la disponibilidad del 
     res.json(service.getDisponibilidades());
 };
 
+const getDisponibilidadById = (req, res) => {
+    try {
+        const disponibilidad = service.getDisponibilidadById(req.params.id);
+        res.json(disponibilidad);
+    } catch (error) {
+        res.status(404).json({ error: error.message });
+    }
+};
+
 const createDisponibilidad = (req, res) => { //creamos la disponibilidad usamos try and
     try {
         const { medicoId, diaSemana, horaDesde, horaHasta } = req.body;
@@ -35,5 +44,5 @@ const deleteDisponibilidad = (req, res) => {
     }
 };
 
-module.exports = { getDisponibilidades,  createDisponibilidad, deleteDisponibilidad
+module.exports = { getDisponibilidades, getDisponibilidadById, createDisponibilidad, deleteDisponibilidad
 };
