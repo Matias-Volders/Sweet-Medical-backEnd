@@ -42,15 +42,6 @@ const updateTurno = (req, res) => {
     }
 };
 
-const replaceTurno = (req, res) => {
-    try {
-        const result = service.replaceTurno(req.params.id, req.body)
-        res.status(200).json(result);
-    } catch (error) {
-        res.status(400).json({ error: error.message });
-    }
-};
-
 const deleteTurno = (req, res) => { //elimino los turnos
     try {
         service.deleteTurno(req.params.id);
@@ -61,4 +52,4 @@ const deleteTurno = (req, res) => { //elimino los turnos
     }
 };
 
-module.exports = { getTurnos, getTurnoById, createTurno, updateTurno, replaceTurno, deleteTurno };
+module.exports = { getTurnos, getTurnoById, createTurno, updateTurno, deleteTurno };

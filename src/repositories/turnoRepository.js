@@ -46,18 +46,10 @@ const update = (id, data) => {
     return turnos[index];
 }
 
-const replace = (id, data) => {
-    const index = turnos.findIndex(t => t.id ===id);
-    if (index === -1) return null;
-    // Solo mantenemos el id
-    turnos[index] = {id: turnos[index].id, ...data};
-    return turnos[index];
-}
-
 const remove = (id) => {
     const index = turnos.findIndex(t => t.id === id);
     if (index !== -1) turnos.splice(index, 1);
 };
 
 
-module.exports = { getAll, getById, create, update, replace, remove };
+module.exports = { getAll, getById, create, update, remove };

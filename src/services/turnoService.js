@@ -48,26 +48,6 @@ const updateTurno = (id, data) => { // se busca el turno, y si existe, lo modifi
     return repo.update(id, data);
 };
 
-const replaceTurno = (id, data) => {
-
-    const turno = repo.getById(id);
-
-    if (!turno){
-        throw new Error("Turno no encontrado");
-    }
-
-    validarDisponibilidad(
-        data.medicoId,
-        data.pacienteId,
-        data.fechaHora,
-        getDisponibilidades(),
-        getTurnos(),
-        id
-    );
-
-    return repo.replace(id, data);
-}
-
 const deleteTurno = (id) => { //se busca el turno y si existe se borra
     const turno = repo.getById(id);
 
@@ -91,4 +71,4 @@ const deleteTurno = (id) => { //se busca el turno y si existe se borra
     repo.remove(id);
 };
 
-module.exports = { getTurnos, getTurnoById, createTurno, updateTurno, replaceTurno, deleteTurno };
+module.exports = { getTurnos, getTurnoById, createTurno, updateTurno, deleteTurno };
