@@ -68,7 +68,7 @@ const updateDisponibilidad = (id, data) => {
         throw new Error("Disponibilidad no encontrada");
     }
 
-    const diaNormalizado = normalizarDia(disp.diaSemana);
+    const diaNormalizado = normalizarDia(data.diaSemana ?? disp.diaSemana);
 
     if (!DIAS_SEMANA.includes(diaNormalizado)) {
         throw new Error("Dia de semana inválido");
@@ -80,8 +80,6 @@ const updateDisponibilidad = (id, data) => {
     if (desde >= hasta) {  //una validacion mas para que tenga sentido los horarios
         throw new Error("horaDesde debe ser menor que horaHasta");
     }
-
-    disp.diaSemana = diaNormalizado;
 
     return repo.update(id, data);
 };
