@@ -15,8 +15,6 @@ const getDisponibilidadById = (id) => {
     return disponibilidad;
 };
 
-
-
 const createDisponibilidad = (disp) => {  //creamos la disponibilidad
     if (disp.medicoId === undefined || disp.medicoId === null || disp.medicoId === "") {
         throw new Error("El medicoId es obligatorio"); //primera validacion

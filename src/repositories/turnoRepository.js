@@ -38,10 +38,26 @@ const create = (turno) => {
     return turno;
 };
 
+const update = (id, data) => {
+    const index = turnos.findIndex(t => t.id === id);
+    if  (index === -1) return null;
+    // spread operator --> Para solo modificar lo que va por data y dejar lo demás igual
+    turnos[index] = { ...turnos[index], ...data };
+    return turnos[index];
+}
+
+const replace = (id, data) => {
+    const index = turnos.findIndex(t => t.id ===id);
+    if (index === -1) return null;
+    // Solo mantenemos el id
+    turnos[index] = {id: turnos[index].id, ...data};
+    return turnos[index];
+}
+
 const remove = (id) => {
     const index = turnos.findIndex(t => t.id === id);
     if (index !== -1) turnos.splice(index, 1);
 };
 
 
-module.exports = { getAll, getById, create, remove }; 
+module.exports = { getAll, getById, create, update, replace, remove };

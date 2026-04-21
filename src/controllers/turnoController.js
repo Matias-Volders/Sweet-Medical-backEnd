@@ -33,6 +33,24 @@ const createTurno = (req, res) => {   //usamos try and cath para manejar errores
     }
 };
 
+const updateTurno = (req, res) => {
+    try {
+        const result = service.updateTurno(req.params.id, req.body)
+        res.status(200).json(result);
+    } catch (error) {
+        res.status(400).json({ error: error.message });
+    }
+};
+
+const replaceTurno = (req, res) => {
+    try {
+        const result = service.replaceTurno(req.params.id, req.body)
+        res.status(200).json(result);
+    } catch (error) {
+        res.status(400).json({ error: error.message });
+    }
+};
+
 const deleteTurno = (req, res) => { //elimino los turnos
     try {
         service.deleteTurno(req.params.id);
@@ -43,4 +61,4 @@ const deleteTurno = (req, res) => { //elimino los turnos
     }
 };
 
-module.exports = { getTurnos, getTurnoById, createTurno, deleteTurno };
+module.exports = { getTurnos, getTurnoById, createTurno, updateTurno, replaceTurno, deleteTurno };
