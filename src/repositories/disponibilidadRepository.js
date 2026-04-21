@@ -20,4 +20,11 @@ const remove = (id) => {
     if (index !== -1) disponibilidades.splice(index, 1);
 };
 
-module.exports = { getAll, getById, create, remove };
+const update = (id, data) => {
+    const index = disponibilidades.findIndex(d => d.id === id);
+    if (index === -1) return null;
+    disponibilidades[index] = { ...disponibilidades[index], ...data };
+    return disponibilidades[index];
+};
+
+module.exports = { getAll, getById, create, remove, update };
