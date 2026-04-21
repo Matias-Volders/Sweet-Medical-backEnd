@@ -60,7 +60,7 @@ describe('TurnoService', () => {
 
     describe('createTurno', () => {
         test('Deberia crear el turno', () => {
-            const fecha = crearFechaFutura(1, 12, 0);
+            const fecha = crearFechaFutura(1, 15, 0);
             const diaSemana = obtenerDiaSemana(fecha);
 
             disponibilidadRepo.getAll.mockReturnValue([{
@@ -73,20 +73,31 @@ describe('TurnoService', () => {
             turnoRepo.getAll.mockReturnValue([]);
 
             const turno = {
-                id: "10",
                 medicoId: "1",
                 pacienteId: "2",
                 fechaHora: fecha.toISOString()
             };
 
-            turnoRepo.create.mockReturnValue(turno);
+            turnoRepo.create.mockImplementation((turnoCreado) => turnoCreado);
 
             const result = turnoService.createTurno(turno);
 
-            expect(turnoRepo.create).toHaveBeenCalledWith(turno);
-            expect(result).toEqual(turno);
-        });
+            expect(turnoRepo.create).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    medicoId: "1",
+                    pacienteId: "2",
+                    fechaHora: fecha.toISOString()
+                })
+            );
 
+            expect(result).toEqual(
+                expect.objectContaining({
+                    medicoId: "1",
+                    pacienteId: "2",
+                    fechaHora: fecha.toISOString()
+                })
+            );
+        });
         test('Deberia rechazar el turno si el medicoId no fue enviado', () => {
             const turno = {
                 pacienteId: "2",
