@@ -105,7 +105,7 @@ describe('TurnoService', () => {
            const turno = {
                medicoId: 1,
                pacienteId: 2,
-               fechaHora: "4444"
+               fechaHora: "esta-no-es-una-fecha"
            };
            expect(() => turnoService.createTurno(turno)).toThrow(
                "La fechaHora es inválida"
@@ -135,9 +135,8 @@ describe('TurnoService', () => {
             );
         });
 
-            test('Deberìa validar si el medico tiene disponibilidad', () => {
+            test('Deberìa validar si el medico no tiene disponibilidad', () => {
             disponibilidadRepo.getAll.mockReturnValue([]);
-            turnoRepo.getAll.mockReturnValue([]);
 
             const turno = {
                 medicoId: 1,
