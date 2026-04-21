@@ -4,7 +4,7 @@ const turnos = [
         id: "1",
         medicoId: "1",
         pacienteId: "10",
-        fechaHora: "2026-04-20T10:00:00",
+        fechaHora: "2026-05-20T10:00:00",
         estado: "RESERVADO",
         historialEstados: [],
         costo: 0
@@ -13,7 +13,7 @@ const turnos = [
         id: "2",
         medicoId: "2",
         pacienteId: "11",
-        fechaHora: "2026-04-20T11:00:00",
+        fechaHora: "2026-05-20T11:00:00",
         estado: "RESERVADO",
         historialEstados: [],
         costo: 0
@@ -22,7 +22,7 @@ const turnos = [
         id: "3",
         medicoId: "1",
         pacienteId: "12",
-        fechaHora: "2026-04-21T09:30:00",
+        fechaHora: "2026-05-21T09:30:00",
         estado: "RESERVADO",
         historialEstados: [],
         costo: 0
