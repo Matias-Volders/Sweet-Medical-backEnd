@@ -1,6 +1,7 @@
 const repo = require("../repositories/turnoRepository");
 const disponibilidadRepo = require("../repositories/disponibilidadRepository");
 const { validarDisponibilidad } = require("../utils/turnoUtils");
+const Turno = require("../models/turno"); //para crear objetos
 
 
 const getDisponibilidades = () => disponibilidadRepo.getAll(); ///obtengo las disponibilidades
@@ -17,7 +18,14 @@ const getTurnoById = (id) => { //obtengo por id
     return turno;
 };
 
-const createTurno = (turno) => {  //empiezo a validar que los campos esten bien
+const createTurno = (data) => {  //empiezo a validar que los campos esten bien
+    const turno = new Turno(  //creo el objeto turno con id unico y sus demas datos
+        Date.now().toString(),
+        data.medicoId,
+        data.pacienteId,
+        data.fechaHora
+    );
+
     validarDisponibilidad(
         turno.medicoId,
         turno.pacienteId,
@@ -25,6 +33,7 @@ const createTurno = (turno) => {  //empiezo a validar que los campos esten bien
         getDisponibilidades(),
         getTurnos()
     );
+
     return repo.create(turno); //si hay disponibilidad y no hay turno se crea el turno
 };
 

@@ -1,7 +1,7 @@
 const repo = require("../repositories/disponibilidadRepository");
 const { normalizarDia, DIAS_SEMANA } = require("../utils/dateUtils");
 const { horaAMinutos } = require("../utils/timeUtils");
-
+const Disponibilidad = require("../models/disponibilidad");
 
 const getDisponibilidades = () => repo.getAll();
 
@@ -15,7 +15,16 @@ const getDisponibilidadById = (id) => {
     return disponibilidad;
 };
 
-const createDisponibilidad = (disp) => {  //creamos la disponibilidad
+const createDisponibilidad = (data) => {  //creamos la disponibilidad
+
+    const disp = new Disponibilidad(
+        Date.now().toString(), //aca generamos el id
+        data.medicoId,
+        data.diaSemana,
+        data.horaDesde,
+        data.horaHasta
+    );
+
     if (disp.medicoId === undefined || disp.medicoId === null || disp.medicoId === "") {
         throw new Error("El medicoId es obligatorio"); //primera validacion
     }

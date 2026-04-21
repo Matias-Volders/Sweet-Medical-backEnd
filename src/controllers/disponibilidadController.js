@@ -1,5 +1,4 @@
 const service = require("../services/disponibilidadService");
-const Disponibilidad = require("../models/disponibilidad");
 
 const getDisponibilidades = (req, res) => { // se obtiene la disponibilidad del services
     res.json(service.getDisponibilidades());
@@ -16,17 +15,7 @@ const getDisponibilidadById = (req, res) => {
 
 const createDisponibilidad = (req, res) => { //creamos la disponibilidad usamos try and
     try {
-        const { medicoId, diaSemana, horaDesde, horaHasta } = req.body;
-
-        const disp = new Disponibilidad(
-            Date.now().toString(), //aca generamos el id
-            medicoId,
-            diaSemana,
-            horaDesde,
-            horaHasta
-        );
-
-        const result = service.createDisponibilidad(disp);
+        const result = service.createDisponibilidad(req.body);
         res.status(201).json(result);
 
     } catch (error) {
