@@ -27,7 +27,7 @@ const validarDisponibilidad = ( medicoId, pacienteId, fechaHora, disponibilidade
     }
 
     const diaTurno = obtenerDiaDeFecha(fecha);
-    const horaTurno = fecha.getHours() * 60 + fecha.getMinutes();
+    const horaTurno = fecha.getUTCHours() * 60 + fecha.getUTCMinutes();
 
     const disponibilidadValida = disponibilidades.some((disp) => { // chequeo que los datos que tengo puedan caber en una disponibilidad existente
         return (
