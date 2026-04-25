@@ -32,6 +32,7 @@ const getAll = () => turnos; //devuelve todos los turnos
 
 const getById = (id) => turnos.find(t => t.id === id); 
 
+const getByMedico = (id) => turnos.filter(t => t.medicoId === id);
 
 const create = (turno) => {
     turnos.push(turno);
@@ -46,10 +47,9 @@ const update = (id, data) => {
     return turnos[index];
 }
 
-const remove = (id) => {
-    const index = turnos.findIndex(t => t.id === id);
-    if (index !== -1) turnos.splice(index, 1);
+const cancel = (id) => {
+    const turno = turnos.find(t => t.id === id);
+    if (turno) turno.estado = "CANCELADO";
 };
 
-
-module.exports = { getAll, getById, create, update, remove };
+module.exports = { getAll, getById, getByMedico, create, update, cancel };

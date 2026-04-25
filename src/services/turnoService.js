@@ -18,6 +18,16 @@ const getTurnoById = (id) => { //obtengo por id
     return turno;
 };
 
+const getTurnoByMedico = (id) => {
+    const turno = repo.getByMedico(id);
+
+    if (!turno) {
+        throw new Error("Turno no encontrado");
+    }
+
+    return turno;
+}
+
 const createTurno = (data) => {  //empiezo a validar que los campos esten bien
     const turno = new Turno(  //creo el objeto turno con id unico y sus demas datos
         Date.now().toString(),
@@ -57,7 +67,7 @@ const updateTurno = (id, data) => { // se busca el turno, y si existe, lo modifi
     return repo.update(id, data);
 };
 
-const deleteTurno = (id) => { //se busca el turno y si existe se borra
+const cancelarTurno = (id) => { //se busca el turno y si existe se borra
     const turno = repo.getById(id);
 
     if (!turno) {
@@ -77,7 +87,7 @@ const deleteTurno = (id) => { //se busca el turno y si existe se borra
         throw new UnprocessableEntityError("No se puede cancelar con menos de 1 hora");
     }
 
-    repo.remove(id);
+    repo.cancel(id);
 };
 
-module.exports = { getTurnos, getTurnoById, createTurno, updateTurno, deleteTurno };
+module.exports = { getTurnos, getTurnoById, getTurnoByMedico, createTurno, updateTurno, cancelarTurno };

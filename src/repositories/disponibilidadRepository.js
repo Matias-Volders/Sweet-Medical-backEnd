@@ -10,6 +10,8 @@ const getAll = () => disponibilidades;
 
 const getById = (id) => disponibilidades.find(d => d.id === id);
 
+const getByMedico = (id) => disponibilidades.filter(d => d.medicoId === id);
+
 const create = (disp) => {
     disponibilidades.push(disp);
     return disp;
@@ -27,4 +29,4 @@ const update = (id, data) => {
     return disponibilidades[index];
 };
 
-module.exports = { getAll, getById, create, remove, update };
+module.exports = { getAll, getById, getByMedico,create, remove, update };
