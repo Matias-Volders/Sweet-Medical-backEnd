@@ -24,7 +24,7 @@ const validarDisponibilidad = ( medicoId, pacienteId, fechaHora, disponibilidade
     }
 
     if (fecha <= new Date()) {
-        throw new Error("No se puede reservar un turno en el pasado");
+        throw new BadRequestError("No se puede reservar un turno en el pasado");
     }
 
     const diaTurno = obtenerDiaDeFecha(fecha);

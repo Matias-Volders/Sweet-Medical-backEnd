@@ -27,9 +27,6 @@ const updateTurno = (req, res, next) => {
         const result = service.updateTurno(req.params.id, req.body)
         res.status(200).json(result);
     } catch (error) {
-        if (error.message === "Turno no encontrado") {
-            return res.status(404).json({ error: error.message });
-        }
         next(error);
     }
 };
@@ -40,9 +37,6 @@ const deleteTurno = (req, res, next) => { //elimino los turnos
         res.json({ message: "Turno eliminado" });
 
     } catch (error) {
-        if (error.message === "Turno no encontrado") {
-            return res.status(404).json({ error: error.message });
-        }
         next(error);
     }
 };

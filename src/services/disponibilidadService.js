@@ -10,7 +10,7 @@ const getDisponibilidadById = (id) => {
     const disponibilidad = repo.getById(id);
 
     if (!disponibilidad) {
-        throw new Error("Disponibilidad no encontrada");
+        throw new NotFoundError("Disponibilidad no encontrada");
     }
 
     return disponibilidad;
@@ -89,6 +89,20 @@ const updateDisponibilidad = (id, data) => {
 
     if (desde >= hasta) {  //una validacion mas para que tenga sentido los horarios
         throw new BadRequestError("horaDesde debe ser menor que horaHasta");
+    }
+
+    const solapada = repo.getAll().some((existente) => {
+        if (existente.id === id) return false;
+        return (
+            String(existente.medicoId) === String(data.medicoId ?? disp.medicoId) &&
+            normalizarDia(existente.diaSemana) === diaNormalizado &&
+            desde < horaAMinutos(existente.horaHasta) &&
+            horaAMinutos(existente.horaDesde) < hasta
+        );
+    });
+
+    if (solapada) {
+        throw new ConflictError("Ya existe una disponibilidad superpuesta para ese médico");
     }
 
     return repo.update(id, data);
