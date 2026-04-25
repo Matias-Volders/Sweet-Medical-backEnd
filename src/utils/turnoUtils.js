@@ -1,29 +1,30 @@
 const {obtenerDiaDeFecha, normalizarDia} = require("./dateUtils");
 const {horaAMinutos} = require("./timeUtils");
+const {BadRequestError,  ConflictError, UnprocessableEntityError} = require("../errors/AppError");
 
 // El excludeId ignora el mismo id (Para patch y put). En caso contrario
 // siempre va a decir que ya hay un turno reservado y va a fallar
 const validarDisponibilidad = ( medicoId, pacienteId, fechaHora, disponibilidades, turnos, excludeId = null) => {
     if (medicoId === undefined || medicoId === null || medicoId === "") {
-        throw new Error("El medicoId es obligatorio");
+        throw new BadRequestError("El medicoId es obligatorio");
     }
 
     if (pacienteId === undefined || pacienteId === null || pacienteId === "") {
-        throw new Error("El pacienteId es obligatorio");
+        throw new BadRequestError("El pacienteId es obligatorio");
     }
 
     if (!fechaHora) {
-        throw new Error("La fechaHora es obligatoria");
+        throw new BadRequestError("La fechaHora es obligatoria");
     }
 
     const fecha = new Date(fechaHora);
 
     if (isNaN(fecha.getTime())) {
-        throw new Error("La fechaHora es inválida");
+        throw new BadRequestError("La fechaHora es inválida");
     }
 
     if (fecha <= new Date()) {
-        throw new Error("No se puede reservar un turno en el pasado");
+        throw new BadRequestError("No se puede reservar un turno en el pasado");
     }
 
     const diaTurno = obtenerDiaDeFecha(fecha);
@@ -39,7 +40,7 @@ const validarDisponibilidad = ( medicoId, pacienteId, fechaHora, disponibilidade
     });
 
     if (!disponibilidadValida) {
-        throw new Error("El médico no tiene disponibilidad para ese día y horario");
+        throw new UnprocessableEntityError("El médico no tiene disponibilidad para ese día y horario");
     }
 
     const turnoExistente = turnos.some((existente) => { //chequeo que no alla un turno igual ya creado
@@ -51,7 +52,7 @@ const validarDisponibilidad = ( medicoId, pacienteId, fechaHora, disponibilidade
     });
 
     if (turnoExistente) {
-        throw new Error("Ya existe un turno reservado para ese médico en ese horario");
+        throw new ConflictError("Ya existe un turno reservado para ese médico en ese horario");
     }
 };
 
