@@ -16,6 +16,18 @@ const getDisponibilidadById = (req, res) => {
     }
 };
 
+const getDisponibilidadByMedico = (req, res) => {
+    try {
+        const disponibilidad = service.getDisponibilidadByMedico(req.params.id);
+        res.json(disponibilidad);
+    } catch (error) {
+        if (error.message === "Disponibilidad no encontrada") {
+            return res.status(404).json({ error: error.message });
+        }
+        res.status(400).json({ error: error.message });
+    }
+}
+
 const createDisponibilidad = (req, res) => { //creamos la disponibilidad usamos try and
     try {
         const result = service.createDisponibilidad(req.body);
@@ -51,4 +63,4 @@ const updateDisponibilidad = (req, res) => {
     }
 };
 
-module.exports = { getDisponibilidades, getDisponibilidadById, createDisponibilidad, deleteDisponibilidad, updateDisponibilidad };
+module.exports = { getDisponibilidades, getDisponibilidadById, getDisponibilidadByMedico,createDisponibilidad, deleteDisponibilidad, updateDisponibilidad };

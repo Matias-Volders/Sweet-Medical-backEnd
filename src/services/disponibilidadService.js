@@ -15,6 +15,16 @@ const getDisponibilidadById = (id) => {
     return disponibilidad;
 };
 
+const getDisponibilidadByMedico = (id) => {
+    const disponibilidad = repo.getByMedico(id);
+
+    if (!disponibilidad) {
+        throw new Error("Disponibilidad no encontrada");
+    }
+
+    return disponibilidad;
+}
+
 const createDisponibilidad = (data) => {  //creamos la disponibilidad
 
     const disp = new Disponibilidad(
@@ -95,6 +105,7 @@ const updateDisponibilidad = (id, data) => {
 
 module.exports = {  //exportamos para que los demas modulos puedan usarnos
     getDisponibilidades,
+    getDisponibilidadByMedico,
     getDisponibilidadById,
     createDisponibilidad,
     deleteDisponibilidad,

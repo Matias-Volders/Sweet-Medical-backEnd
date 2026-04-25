@@ -32,6 +32,7 @@ const getAll = () => turnos; //devuelve todos los turnos
 
 const getById = (id) => turnos.find(t => t.id === id); 
 
+const getByMedico = (id) => turnos.filter(t => t.medicoId === id);
 
 const create = (turno) => {
     turnos.push(turno);
@@ -52,4 +53,4 @@ const remove = (id) => {
 };
 
 
-module.exports = { getAll, getById, create, update, remove };
+module.exports = { getAll, getById, getByMedico,create, update, remove };
