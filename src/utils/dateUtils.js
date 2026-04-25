@@ -1,3 +1,4 @@
+const { BadRequestError } = require("../errors/AppError");
 
 const DIAS_SEMANA = [
     "domingo",
@@ -11,7 +12,7 @@ const DIAS_SEMANA = [
 
 const normalizarDia = (dia) => {
     if (!dia || typeof dia !== "string") {
-        throw new Error("El diaSemana es obligatorio");
+        throw new BadRequestError("La hora debe tener formato HH:MM");
     }
 
     const limpio = dia.trim().toLowerCase();
