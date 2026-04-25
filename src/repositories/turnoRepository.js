@@ -32,6 +32,8 @@ const getAll = () => turnos; //devuelve todos los turnos
 
 const getById = (id) => turnos.find(t => t.id === id); 
 
+const getByMedico = (id) => turnos.filter(t => t.medicoId === id);
+
 const create = (turno) => {
     turnos.push(turno);
     return turno;
@@ -50,5 +52,4 @@ const cancel = (id) => {
     if (turno) turno.estado = "CANCELADO";
 };
 
-
-module.exports = { getAll, getById, create, update, cancel };
+module.exports = { getAll, getById, getByMedico, create, update, cancel };

@@ -18,6 +18,16 @@ const getTurnoById = (id) => { //obtengo por id
     return turno;
 };
 
+const getTurnoByMedico = (id) => {
+    const turno = repo.getByMedico(id);
+
+    if (!turno) {
+        throw new Error("Turno no encontrado");
+    }
+
+    return turno;
+}
+
 const createTurno = (data) => {  //empiezo a validar que los campos esten bien
     const turno = new Turno(  //creo el objeto turno con id unico y sus demas datos
         Date.now().toString(),
@@ -80,4 +90,4 @@ const cancelarTurno = (id) => { //se busca el turno y si existe se borra
     repo.cancel(id);
 };
 
-module.exports = { getTurnos, getTurnoById, createTurno, updateTurno, cancelarTurno };
+module.exports = { getTurnos, getTurnoById, getTurnoByMedico, createTurno, updateTurno, cancelarTurno };

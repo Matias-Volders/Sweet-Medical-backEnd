@@ -13,6 +13,15 @@ const getTurnoById = (req, res) => {
     }
 };
 
+const getTurnoByMedico = (req, res) => {
+    try {
+        const turno = service.getTurnoByMedico(req.params.id);
+        res.json(turno);
+    } catch (error) {
+        res.status(404).json({ error: error.message });
+    }
+}
+
 const createTurno = (req, res) => {   //usamos try and cath para manejar errores y que no se rompa el server
     try {
         const result = service.createTurno(req.body); //llamo al services y responde con codigos
@@ -47,4 +56,4 @@ const cancelarTurno = (req, res) => { //elimino los turnos
     }
 };
 
-module.exports = { getTurnos, getTurnoById, createTurno, updateTurno, cancelarTurno };
+module.exports = { getTurnos, getTurnoById, getTurnoByMedico, createTurno, updateTurno, cancelarTurno };
