@@ -5,3 +5,7 @@
 
 ## Diagrama UML - Sweet Medical
 ![UML](docs/uml.png)
+=======
+## Git Flow
+[documentación de Git Flow](GITFLOW.md)
+
