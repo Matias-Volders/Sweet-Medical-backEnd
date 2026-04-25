@@ -2,7 +2,7 @@ const repo = require("../repositories/turnoRepository");
 const disponibilidadRepo = require("../repositories/disponibilidadRepository");
 const { validarDisponibilidad } = require("../utils/turnoUtils");
 const Turno = require("../models/turno"); //para crear objetos
-
+const {BadRequestError, NotFoundError, UnprocessableEntityError} = require("../errors/AppError");
 
 const getDisponibilidades = () => disponibilidadRepo.getAll(); ///obtengo las disponibilidades
 
@@ -12,7 +12,7 @@ const getTurnoById = (id) => { //obtengo por id
     const turno = repo.getById(id);
 
     if (!turno) {
-        throw new Error("Turno no encontrado");
+        throw new NotFoundError("Turno no encontrado");
     }
 
     return turno;
@@ -52,7 +52,7 @@ const updateTurno = (id, data) => { // se busca el turno, y si existe, lo modifi
     const turno = repo.getById(id);
 
     if (!turno){
-        throw new Error("Turno no encontrado");
+        throw new NotFoundError("Turno no encontrado");
     }
 
     validarDisponibilidad(
@@ -71,20 +71,20 @@ const cancelarTurno = (id) => { //se busca el turno y si existe se borra
     const turno = repo.getById(id);
 
     if (!turno) {
-        throw new Error("Turno no encontrado");
+        throw new NotFoundError("Turno no encontrado");
     }
 
     const ahora = new Date();
     const fecha = new Date(turno.fechaHora);
 
     if (isNaN(fecha.getTime())) {
-        throw new Error("La fecha del turno es inválida");
+        throw new BadRequestError("La fecha del turno es inválida");
     }
 
     const diferencia = (fecha - ahora) / (1000 * 60 * 60);
 
     if (diferencia < 1) {  // se chequea que minimo 1 hora de antelacion a la cancelacion
-        throw new Error("No se puede cancelar con menos de 1 hora");
+        throw new UnprocessableEntityError("No se puede cancelar con menos de 1 hora");
     }
 
     repo.cancel(id);

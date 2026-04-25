@@ -2,6 +2,7 @@ const repo = require("../repositories/disponibilidadRepository");
 const { normalizarDia, DIAS_SEMANA } = require("../utils/dateUtils");
 const { horaAMinutos } = require("../utils/timeUtils");
 const Disponibilidad = require("../models/disponibilidad");
+const {BadRequestError, NotFoundError, ConflictError} = require("../errors/AppError");
 
 const getDisponibilidades = () => repo.getAll();
 
@@ -9,7 +10,7 @@ const getDisponibilidadById = (id) => {
     const disponibilidad = repo.getById(id);
 
     if (!disponibilidad) {
-        throw new Error("Disponibilidad no encontrada");
+        throw new NotFoundError("Disponibilidad no encontrada");
     }
 
     return disponibilidad;
@@ -36,20 +37,20 @@ const createDisponibilidad = (data) => {  //creamos la disponibilidad
     );
 
     if (disp.medicoId === undefined || disp.medicoId === null || disp.medicoId === "") {
-        throw new Error("El medicoId es obligatorio"); //primera validacion
+        throw new BadRequestError("El medicoId es obligatorio"); //primera validacion
     }
 
     const diaNormalizado = normalizarDia(disp.diaSemana); //llamamos a normalizar dia
 
     if (!DIAS_SEMANA.includes(diaNormalizado)) {
-        throw new Error("Dia de semana inválido");
+        throw new BadRequestError("Dia de semana inválido");
     }
 
     const desde = horaAMinutos(disp.horaDesde); //obtenemos la hora
     const hasta = horaAMinutos(disp.horaHasta);
 
     if (desde >= hasta) {  //una validacion mas para que tenga sentido los horarios
-        throw new Error("horaDesde debe ser menor que horaHasta");
+        throw new BadRequestError("horaDesde debe ser menor que horaHasta");
     }
 
     const solapada = repo.getAll().some((existente) => {   //validacion para que no haya disponibilidades superpuestas
@@ -62,7 +63,7 @@ const createDisponibilidad = (data) => {  //creamos la disponibilidad
     });
 
     if (solapada) {  //notificamos en caso de que exista
-        throw new Error("Ya existe una disponibilidad superpuesta para ese médico");
+        throw new ConflictError("Ya existe una disponibilidad superpuesta para ese médico");
     }
 
     disp.diaSemana = diaNormalizado;
@@ -74,7 +75,7 @@ const deleteDisponibilidad = (id) => {  // chequeamos que exista y luego mandamo
     const disp = repo.getById(id);
 
     if (!disp) {
-        throw new Error("Disponibilidad no encontrada");
+        throw new NotFoundError("Disponibilidad no encontrada");
     }
 
     repo.remove(id);
@@ -84,20 +85,34 @@ const updateDisponibilidad = (id, data) => {
     const disp = repo.getById(id);
 
     if (!disp){
-        throw new Error("Disponibilidad no encontrada");
+        throw new NotFoundError("Disponibilidad no encontrada");
     }
 
     const diaNormalizado = normalizarDia(data.diaSemana ?? disp.diaSemana);
 
     if (!DIAS_SEMANA.includes(diaNormalizado)) {
-        throw new Error("Dia de semana inválido");
+        throw new BadRequestError("Dia de semana inválido");
     }
 
     const desde = horaAMinutos(data.horaDesde ?? disp.horaDesde);
     const hasta = horaAMinutos(data.horaHasta ?? disp.horaHasta);
 
     if (desde >= hasta) {  //una validacion mas para que tenga sentido los horarios
-        throw new Error("horaDesde debe ser menor que horaHasta");
+        throw new BadRequestError("horaDesde debe ser menor que horaHasta");
+    }
+
+    const solapada = repo.getAll().some((existente) => {
+        if (existente.id === id) return false;
+        return (
+            String(existente.medicoId) === String(data.medicoId ?? disp.medicoId) &&
+            normalizarDia(existente.diaSemana) === diaNormalizado &&
+            desde < horaAMinutos(existente.horaHasta) &&
+            horaAMinutos(existente.horaDesde) < hasta
+        );
+    });
+
+    if (solapada) {
+        throw new ConflictError("Ya existe una disponibilidad superpuesta para ese médico");
     }
 
     return repo.update(id, data);
