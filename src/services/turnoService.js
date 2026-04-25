@@ -57,7 +57,7 @@ const updateTurno = (id, data) => { // se busca el turno, y si existe, lo modifi
     return repo.update(id, data);
 };
 
-const deleteTurno = (id) => { //se busca el turno y si existe se borra
+const cancelarTurno = (id) => { //se busca el turno y si existe se borra
     const turno = repo.getById(id);
 
     if (!turno) {
@@ -77,7 +77,7 @@ const deleteTurno = (id) => { //se busca el turno y si existe se borra
         throw new Error("No se puede cancelar con menos de 1 hora");
     }
 
-    repo.remove(id);
+    repo.cancel(id);
 };
 
-module.exports = { getTurnos, getTurnoById, createTurno, updateTurno, deleteTurno };
+module.exports = { getTurnos, getTurnoById, createTurno, updateTurno, cancelarTurno };

@@ -34,10 +34,10 @@ const updateTurno = (req, res) => {
     }
 };
 
-const deleteTurno = (req, res) => { //elimino los turnos
+const cancelarTurno = (req, res) => { //elimino los turnos
     try {
-        service.deleteTurno(req.params.id);
-        res.json({ message: "Turno eliminado" });
+        service.cancelarTurno(req.params.id);
+        res.json({ message: "Turno cancelado" });
 
     } catch (error) {
         if (error.message === "Turno no encontrado") {
@@ -47,4 +47,4 @@ const deleteTurno = (req, res) => { //elimino los turnos
     }
 };
 
-module.exports = { getTurnos, getTurnoById, createTurno, updateTurno, deleteTurno };
+module.exports = { getTurnos, getTurnoById, createTurno, updateTurno, cancelarTurno };
