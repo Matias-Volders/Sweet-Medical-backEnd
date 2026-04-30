@@ -1,29 +1,39 @@
-const express = require("express");
+require("dotenv").config();
 
-const turnoRoutes = require("./routes/turnoRoutes");
+const express         = require("express");
+const swaggerUi       = require("swagger-ui-express");
+const swaggerSpec     = require("./config/swagger");
+const { conectarDB }  = require("./db/connection");
+
+const turnoRoutes          = require("./routes/turnoRoutes");
 const disponibilidadRoutes = require("./routes/disponibilidadRoutes");
 
 const { notFoundHandler } = require("./middlewares/notFoundHandler");
-const { errorLogger } = require("./middlewares/errorLogger");
-const { errorHandler } = require("./middlewares/errorHandler");
+const { errorLogger }     = require("./middlewares/errorLogger");
+const { errorHandler }    = require("./middlewares/errorHandler");
 
 const app = express();
 
 app.use(express.json());
 
-app.use("/turnos", turnoRoutes);
+app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
+
+app.use("/turnos",           turnoRoutes);
 app.use("/disponibilidades", disponibilidadRoutes);
 
-app.get("/health", (req, res) => {
-    res.json({ status: "ok" });
-});
+app.get("/health", (req, res) => res.json({ status: "ok" }));
 
 app.use(notFoundHandler);
 app.use(errorLogger);
 app.use(errorHandler);
 
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
 
-app.listen(PORT, () => {
-    console.log(`Servidor corriendo en puerto ${PORT}`);
+conectarDB().then(() => {
+    app.listen(PORT, () => {
+        console.log(`Servidor corriendo en puerto ${PORT}`);
+        console.log(`Swagger: http://localhost:${PORT}/api-docs`);
+    });
 });
+
+module.exports = app;
