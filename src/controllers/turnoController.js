@@ -1,52 +1,97 @@
-const service = require("../services/turnoService"); //para usar la logica
+const service = require("../services/turnoService");
 
-const getTurnos = (req, res) => {  //llamo al services y obtengo la respuesta
-    res.json(service.getTurnos());  //la repuesta va en un json
-};
-
-const getTurnoById = (req, res, next) => {
+const getTurnos = async (req, res, next) => {
     try {
-        const turno = service.getTurnoById(req.params.id);
-        res.json(turno);
-    } catch (error) {
-        next(error);
-    }
+        res.json(await service.getTurnos());
+    } catch (e) { next(e); }
 };
 
-const getTurnoByMedico = (req, res) => {
+const getTurnoById = async (req, res, next) => {
     try {
-        const turno = service.getTurnoByMedico(req.params.id);
-        res.json(turno);
-    } catch (error) {
-        res.status(404).json({ error: error.message });
-    }
+        res.json(await service.getTurnoById(req.params.id));
+    } catch (e) { next(e); }
 };
 
-const createTurno = (req, res, next) => {   //usamos try and cath para manejar errores y que no se rompa el server
+const getTurnosByMedico = async (req, res, next) => {
     try {
-        const result = service.createTurno(req.body); //llamo al services y responde con codigos
-        res.status(201).json(result);
-    } catch (error) {
-        next(error);
-    }
+        res.json(await service.getTurnosByMedico(req.params.medicoId));
+    } catch (e) { next(e); }
 };
 
-const updateTurno = (req, res, next) => {
+const getHistorialPaciente = async (req, res, next) => {
     try {
-        const result = service.updateTurno(req.params.id, req.body)
-        res.status(200).json(result);
-    } catch (error) {
-        next(error);
-    }
+        res.json(await service.getHistorialPaciente(req.params.pacienteId));
+    } catch (e) { next(e); }
 };
 
-const cancelarTurno = (req, res, next) => { //cancelamos los turnos
+const buscarTurnos = async (req, res, next) => {
     try {
-        service.cancelarTurno(req.params.id);
-        res.json({ message: "Turno cancelado" });
-    } catch (error) {
-        next(error);
-    }
+        const { medicoId, servicioId, sede, fechaDesde, fechaHasta,
+            page, limit, ordenCampo, ordenDireccion, pacienteId } = req.query;
+
+        const resultado = await service.buscarTurnos({
+            filtros:    { medicoId, servicioId, sede, fechaDesde, fechaHasta },
+            paginacion: { page, limit },
+            orden:      { campo: ordenCampo, direccion: ordenDireccion },
+            pacienteId,
+        });
+
+        res.json(resultado);
+    } catch (e) { next(e); }
 };
 
-module.exports = { getTurnos, getTurnoById, getTurnoByMedico, createTurno, updateTurno, cancelarTurno };
+const crearTurnoDisponible = async (req, res, next) => {
+    try {
+        res.status(201).json(await service.crearTurnoDisponible(req.body));
+    } catch (e) { next(e); }
+};
+
+const reservarTurno = async (req, res, next) => {
+    try {
+        const { pacienteId } = req.body;
+        res.json(await service.reservarTurno(req.params.id, pacienteId));
+    } catch (e) { next(e); }
+};
+
+const cancelarTurnoPaciente = async (req, res, next) => {
+    try {
+        const { pacienteId, motivo } = req.body;
+        res.json(await service.cancelarTurnoPaciente(req.params.id, pacienteId, motivo));
+    } catch (e) { next(e); }
+};
+
+const cancelarTurnoMedico = async (req, res, next) => {
+    try {
+        const { medicoId, motivo } = req.body;
+        res.json(await service.cancelarTurnoMedico(req.params.id, medicoId, motivo));
+    } catch (e) { next(e); }
+};
+
+const marcarRealizado = async (req, res, next) => {
+    try {
+        const { medicoId } = req.body;
+        res.json(await service.marcarRealizado(req.params.id, medicoId));
+    } catch (e) { next(e); }
+};
+
+const proponerCambioFecha = async (req, res, next) => {
+    try {
+        const { nuevaFechaHora, propuestoPor, actorId } = req.body;
+        res.json(await service.proponerCambioFecha(req.params.id, nuevaFechaHora, propuestoPor, actorId));
+    } catch (e) { next(e); }
+};
+
+const responderPropuestaCambio = async (req, res, next) => {
+    try {
+        const { aceptar, actorId } = req.body;
+        res.json(await service.responderPropuestaCambio(req.params.id, aceptar, actorId));
+    } catch (e) { next(e); }
+};
+
+module.exports = {
+    getTurnos, getTurnoById, getTurnosByMedico, getHistorialPaciente,
+    buscarTurnos, crearTurnoDisponible, reservarTurno,
+    cancelarTurnoPaciente, cancelarTurnoMedico,
+    marcarRealizado, proponerCambioFecha, responderPropuestaCambio,
+};
+
