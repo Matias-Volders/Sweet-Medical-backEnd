@@ -1,128 +1,79 @@
 const repo = require("../repositories/disponibilidadRepository");
 const { normalizarDia, DIAS_SEMANA } = require("../utils/dateUtils");
 const { horaAMinutos } = require("../utils/timeUtils");
+const { BadRequestError, NotFoundError, ConflictError } = require("../errors/AppError");
 const Disponibilidad = require("../models/disponibilidad");
-const {BadRequestError, NotFoundError, ConflictError} = require("../errors/AppError");
 
 const getDisponibilidades = () => repo.getAll();
 
-const getDisponibilidadById = (id) => {
-    const disponibilidad = repo.getById(id);
-
-    if (!disponibilidad) {
-        throw new NotFoundError("Disponibilidad no encontrada");
-    }
-
+const getDisponibilidadById = async (id) => {
+    const disponibilidad = await repo.getById(id);
+    if (!disponibilidad) throw new NotFoundError("Disponibilidad no encontrada");
     return disponibilidad;
 };
 
-const getDisponibilidadByMedico = (id) => {
-    const disponibilidad = repo.getByMedico(id);
+const getDisponibilidadByMedico = async (id) => {
+    const disponibilidades = await repo.getByMedico(id);
+    return disponibilidades;
+};
 
-    if (!disponibilidad) {
-        throw new Error("Disponibilidad no encontrada");
-    }
+const createDisponibilidad = async (data) => {
+    if (!data.medicoId) throw new BadRequestError("El medicoId es obligatorio");
 
-    return disponibilidad;
-}
+    const diaNormalizado = normalizarDia(data.diaSemana);
+    if (!DIAS_SEMANA.includes(diaNormalizado)) throw new BadRequestError("Día de semana inválido");
 
-const createDisponibilidad = (data) => {  //creamos la disponibilidad
+    const desde = horaAMinutos(data.horaDesde);
+    const hasta = horaAMinutos(data.horaHasta);
+    if (desde >= hasta) throw new BadRequestError("horaDesde debe ser menor que horaHasta");
 
-    const disp = new Disponibilidad(
-        Date.now().toString(), //aca generamos el id
-        data.medicoId,
-        data.diaSemana,
-        data.horaDesde,
-        data.horaHasta
+    const existentes = await repo.getByMedico(data.medicoId);
+    const solapada = existentes.some((existente) =>
+        normalizarDia(existente.diaSemana) === diaNormalizado &&
+        desde < horaAMinutos(existente.horaHasta) &&
+        horaAMinutos(existente.horaDesde) < hasta
     );
+    if (solapada) throw new ConflictError("Ya existe una disponibilidad superpuesta para ese médico");
 
-    if (disp.medicoId === undefined || disp.medicoId === null || disp.medicoId === "") {
-        throw new BadRequestError("El medicoId es obligatorio"); //primera validacion
-    }
-
-    const diaNormalizado = normalizarDia(disp.diaSemana); //llamamos a normalizar dia
-
-    if (!DIAS_SEMANA.includes(diaNormalizado)) {
-        throw new BadRequestError("Dia de semana inválido");
-    }
-
-    const desde = horaAMinutos(disp.horaDesde); //obtenemos la hora
-    const hasta = horaAMinutos(disp.horaHasta);
-
-    if (desde >= hasta) {  //una validacion mas para que tenga sentido los horarios
-        throw new BadRequestError("horaDesde debe ser menor que horaHasta");
-    }
-
-    const solapada = repo.getAll().some((existente) => {   //validacion para que no haya disponibilidades superpuestas
-        return (
-            String(existente.medicoId) === String(disp.medicoId) &&
-            normalizarDia(existente.diaSemana) === diaNormalizado &&
-            desde < horaAMinutos(existente.horaHasta) &&
-            horaAMinutos(existente.horaDesde) < hasta
-        );
-    });
-
-    if (solapada) {  //notificamos en caso de que exista
-        throw new ConflictError("Ya existe una disponibilidad superpuesta para ese médico");
-    }
-
-    disp.diaSemana = diaNormalizado;
-
-    return repo.create(disp);  //mandamos a creear despues de chequear
+    return repo.create({ ...data, diaSemana: diaNormalizado });
 };
 
-const deleteDisponibilidad = (id) => {  // chequeamos que exista y luego mandamos a borrar
-    const disp = repo.getById(id);
-
-    if (!disp) {
-        throw new NotFoundError("Disponibilidad no encontrada");
-    }
-
-    repo.remove(id);
+const deleteDisponibilidad = async (id) => {
+    const disp = await repo.getById(id);
+    if (!disp) throw new NotFoundError("Disponibilidad no encontrada");
+    await repo.remove(id);
 };
 
-const updateDisponibilidad = (id, data) => {
-    const disp = repo.getById(id);
-
-    if (!disp){
-        throw new NotFoundError("Disponibilidad no encontrada");
-    }
+const updateDisponibilidad = async (id, data) => {
+    const disp = await repo.getById(id);
+    if (!disp) throw new NotFoundError("Disponibilidad no encontrada");
 
     const diaNormalizado = normalizarDia(data.diaSemana ?? disp.diaSemana);
-
-    if (!DIAS_SEMANA.includes(diaNormalizado)) {
-        throw new BadRequestError("Dia de semana inválido");
-    }
+    if (!DIAS_SEMANA.includes(diaNormalizado)) throw new BadRequestError("Día de semana inválido");
 
     const desde = horaAMinutos(data.horaDesde ?? disp.horaDesde);
     const hasta = horaAMinutos(data.horaHasta ?? disp.horaHasta);
+    if (desde >= hasta) throw new BadRequestError("horaDesde debe ser menor que horaHasta");
 
-    if (desde >= hasta) {  //una validacion mas para que tenga sentido los horarios
-        throw new BadRequestError("horaDesde debe ser menor que horaHasta");
-    }
-
-    const solapada = repo.getAll().some((existente) => {
-        if (existente.id === id) return false;
+    const existentes = await repo.getByMedico(data.medicoId ?? disp.medicoId);
+    const solapada = existentes.some((existente) => {
+        if (String(existente._id) === String(id)) return false;
         return (
-            String(existente.medicoId) === String(data.medicoId ?? disp.medicoId) &&
             normalizarDia(existente.diaSemana) === diaNormalizado &&
             desde < horaAMinutos(existente.horaHasta) &&
             horaAMinutos(existente.horaDesde) < hasta
         );
     });
+    if (solapada) throw new ConflictError("Ya existe una disponibilidad superpuesta para ese médico");
 
-    if (solapada) {
-        throw new ConflictError("Ya existe una disponibilidad superpuesta para ese médico");
-    }
-
-    return repo.update(id, data);
+    return repo.update(id, { ...data, diaSemana: diaNormalizado });
 };
 
-module.exports = {  //exportamos para que los demas modulos puedan usarnos
+module.exports = {
     getDisponibilidades,
-    getDisponibilidadByMedico,
     getDisponibilidadById,
+    getDisponibilidadByMedico,
     createDisponibilidad,
     deleteDisponibilidad,
-    updateDisponibilidad
+    updateDisponibilidad,
 };
