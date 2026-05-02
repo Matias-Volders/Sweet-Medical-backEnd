@@ -7,6 +7,7 @@ const { conectarDB }  = require("./db/connection");
 
 const turnoRoutes          = require("./routes/turnoRoutes");
 const disponibilidadRoutes = require("./routes/disponibilidadRoutes");
+const pacienteRoutes = require("./routes/pacienteRoutes");
 
 const { notFoundHandler } = require("./middlewares/notFoundHandler");
 const { errorLogger }     = require("./middlewares/errorLogger");
@@ -20,7 +21,7 @@ app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
 app.use("/turnos",           turnoRoutes);
 app.use("/disponibilidades", disponibilidadRoutes);
-
+app.use("/pacientes", pacienteRoutes);
 app.get("/health", (req, res) => res.json({ status: "ok" }));
 
 app.use(notFoundHandler);
