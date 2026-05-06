@@ -3,6 +3,7 @@ const { normalizarDia, DIAS_SEMANA } = require("../utils/dateUtils");
 const { horaAMinutos } = require("../utils/timeUtils");
 const { BadRequestError, NotFoundError, ConflictError } = require("../errors/AppError");
 const Disponibilidad = require("../models/disponibilidad");
+const { validarMedicoExiste } = require("../utils/validacionesUtils");
 
 const getDisponibilidades = () => repo.getAll();
 
@@ -19,6 +20,8 @@ const getDisponibilidadByMedico = async (id) => {
 
 const createDisponibilidad = async (data) => {
     if (!data.medicoId) throw new BadRequestError("El medicoId es obligatorio");
+
+    await validarMedicoExiste(data.medicoId);
 
     const diaNormalizado = normalizarDia(data.diaSemana);
     if (!DIAS_SEMANA.includes(diaNormalizado)) throw new BadRequestError("Día de semana inválido");
