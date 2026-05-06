@@ -3,6 +3,7 @@ const disponibilidadRepo = require("../repositories/disponibilidadRepository");
 const { validarSlotDisponible, calcularCostoConCobertura } = require("../utils/turnoUtils");
 const { BadRequestError, NotFoundError, UnprocessableEntityError, ConflictError } = require("../errors/AppError");
 const Turno = require("../models/turno");
+const serviceServicio = require("../services/servicioService")
 
 // ─── helpers ─────────────────────────────────────────────────────────────────
 
@@ -48,6 +49,8 @@ const crearTurnoDisponible = async (data) => {
     const turnosExistentes = await turnoRepo.getByMedico(medicoId);
 
     validarSlotDisponible(medicoId, fechaHora, disponibilidades, turnosExistentes);
+    // Está bien usar esto aca? Es para validar si el servicio existe
+    await serviceServicio.getServicioById(servicioId);
 
     return turnoRepo.create({ medicoId, fechaHora, sede, servicioId, estado: "DISPONIBLE" });
 };

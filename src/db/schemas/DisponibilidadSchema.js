@@ -7,6 +7,7 @@ const disponibilidadSchema = new mongoose.Schema({
         enum: ["lunes", "martes", "miercoles", "jueves", "viernes", "sabado", "domingo"],
         required: true,
     },
+    servicioId: { type: mongoose.Schema.Types.ObjectId, ref: "Servicio", required: true },
     horaDesde: { type: String, required: true },  // formato "HH:MM"
     horaHasta: { type: String, required: true },
 }, {
