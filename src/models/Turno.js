@@ -7,13 +7,13 @@ const EstadoTurno = {
 };
 
 class Turno {
-    constructor(id, medicoId, pacienteId, fechaHora, sede, practica) {
+    constructor(id, medicoId, pacienteId, fechaHora, sede, servicio) {
         this.id = id;
         this.medicoId = medicoId;
         this.pacienteId = pacienteId;
         this.fechaHora = fechaHora;
         this.sede = sede;
-        this.practica = practica;
+        this.servicioId = servicio
         this.estado = EstadoTurno.RESERVADO;
         this.historialEstados = [];
         this.costo = 0;

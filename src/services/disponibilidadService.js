@@ -3,6 +3,8 @@ const { normalizarDia, DIAS_SEMANA } = require("../utils/dateUtils");
 const { horaAMinutos } = require("../utils/timeUtils");
 const { BadRequestError, NotFoundError, ConflictError } = require("../errors/AppError");
 const Disponibilidad = require("../models/disponibilidad");
+const { validarMedicoExiste } = require("../utils/validacionesUtils");
+const serviceServicio = require("../services/servicioService")
 
 const getDisponibilidades = () => repo.getAll();
 
@@ -19,6 +21,12 @@ const getDisponibilidadByMedico = async (id) => {
 
 const createDisponibilidad = async (data) => {
     if (!data.medicoId) throw new BadRequestError("El medicoId es obligatorio");
+    if(!data.servicioId) throw new BadRequestError("El servicioId es obligatorio");
+
+    // Está bien usar esto aca? Es para validar si el servicio existe
+    await serviceServicio.getServicioById(data.servicioId);
+
+    await validarMedicoExiste(data.medicoId);
 
     const diaNormalizado = normalizarDia(data.diaSemana);
     if (!DIAS_SEMANA.includes(diaNormalizado)) throw new BadRequestError("Día de semana inválido");
@@ -65,6 +73,9 @@ const updateDisponibilidad = async (id, data) => {
         );
     });
     if (solapada) throw new ConflictError("Ya existe una disponibilidad superpuesta para ese médico");
+
+    // Está bien usar esto aca? Es para validar si el servicio existe
+    if (data.servicioId) await serviceServicio.getServicioById(data.servicioId);
 
     return repo.update(id, { ...data, diaSemana: diaNormalizado });
 };

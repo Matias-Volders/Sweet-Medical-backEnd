@@ -3,6 +3,9 @@ const disponibilidadRepo = require("../repositories/disponibilidadRepository");
 const { validarSlotDisponible, calcularCostoConCobertura } = require("../utils/turnoUtils");
 const { BadRequestError, NotFoundError, UnprocessableEntityError, ConflictError } = require("../errors/AppError");
 const Turno = require("../models/turno");
+const {validarPacienteExiste, validarMedicoExiste,} = require("../utils/validacionesUtils");
+const { validarObjectId } = require("../utils/mongoUtils");
+const serviceServicio = require("../services/servicioService")
 
 // ─── helpers ─────────────────────────────────────────────────────────────────
 
@@ -41,13 +44,18 @@ const crearTurnoDisponible = async (data) => {
     const { medicoId, fechaHora, sede, servicioId } = data;
 
     if (!medicoId)   throw new BadRequestError("El medicoId es obligatorio");
+    if (!fechaHora) throw new BadRequestError("La fechaHora es obligatoria");
     if (!sede)       throw new BadRequestError("La sede es obligatoria");
     if (!servicioId) throw new BadRequestError("El servicioId es obligatorio");
+
+    await validarMedicoExiste(medicoId);
 
     const disponibilidades = await disponibilidadRepo.getByMedico(medicoId);
     const turnosExistentes = await turnoRepo.getByMedico(medicoId);
 
     validarSlotDisponible(medicoId, fechaHora, disponibilidades, turnosExistentes);
+    // Está bien usar esto aca? Es para validar si el servicio existe
+    await serviceServicio.getServicioById(servicioId);
 
     return turnoRepo.create({ medicoId, fechaHora, sede, servicioId, estado: "DISPONIBLE" });
 };
@@ -56,6 +64,20 @@ const crearTurnoDisponible = async (data) => {
 
 const reservarTurno = async (turnoId, pacienteId) => {
     if (!pacienteId) throw new BadRequestError("El pacienteId es obligatorio");
+
+    validarObjectId(turnoId, "El turnoId");
+
+    await validarPacienteExiste(pacienteId);
+
+    const turno = await turnoRepo.getById(turnoId);
+
+    if (!turno) {
+        throw new NotFoundError("Turno no encontrado");
+    }
+
+    if (turno.estado !== "DISPONIBLE") {
+        throw new ConflictError("El turno no está disponible");
+    }
 
     const turno = await turnoRepo.getById(turnoId);
     if (!turno) throw new NotFoundError("Turno no encontrado");
