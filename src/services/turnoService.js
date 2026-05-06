@@ -5,6 +5,8 @@ const { BadRequestError, NotFoundError, UnprocessableEntityError, ConflictError 
 const Turno = require("../models/turno");
 const {validarPacienteExiste, validarMedicoExiste,} = require("../utils/validacionesUtils");
 const { validarObjectId } = require("../utils/mongoUtils");
+const serviceServicio = require("../services/servicioService")
+
 // ─── helpers ─────────────────────────────────────────────────────────────────
 
 const _verificarAnticipoMinimo = (fechaHora) => {
@@ -52,6 +54,8 @@ const crearTurnoDisponible = async (data) => {
     const turnosExistentes = await turnoRepo.getByMedico(medicoId);
 
     validarSlotDisponible(medicoId, fechaHora, disponibilidades, turnosExistentes);
+    // Está bien usar esto aca? Es para validar si el servicio existe
+    await serviceServicio.getServicioById(servicioId);
 
     return turnoRepo.create({ medicoId, fechaHora, sede, servicioId, estado: "DISPONIBLE" });
 };
