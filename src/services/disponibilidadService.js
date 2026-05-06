@@ -3,6 +3,7 @@ const { normalizarDia, DIAS_SEMANA } = require("../utils/dateUtils");
 const { horaAMinutos } = require("../utils/timeUtils");
 const { BadRequestError, NotFoundError, ConflictError } = require("../errors/AppError");
 const Disponibilidad = require("../models/disponibilidad");
+const { validarMedicoExiste } = require("../utils/validacionesUtils");
 const serviceServicio = require("../services/servicioService")
 
 const getDisponibilidades = () => repo.getAll();
@@ -24,6 +25,8 @@ const createDisponibilidad = async (data) => {
 
     // Está bien usar esto aca? Es para validar si el servicio existe
     await serviceServicio.getServicioById(data.servicioId);
+
+    await validarMedicoExiste(data.medicoId);
 
     const diaNormalizado = normalizarDia(data.diaSemana);
     if (!DIAS_SEMANA.includes(diaNormalizado)) throw new BadRequestError("Día de semana inválido");

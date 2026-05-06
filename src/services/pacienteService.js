@@ -1,12 +1,7 @@
-const mongoose = require("mongoose");
+const {validarObjectId} = require("../utils/mongoUtils");
 const repo = require("../repositories/pacienteRepository");
 const { BadRequestError, NotFoundError, ConflictError } = require("../errors/AppError");
 
-const validarObjectId = (id, campo) => {
-    if (id && !mongoose.Types.ObjectId.isValid(id)) {
-        throw new BadRequestError(`${campo} no es válido`);
-    }
-};
 
 const getPacientes = () => repo.getAll();
 
