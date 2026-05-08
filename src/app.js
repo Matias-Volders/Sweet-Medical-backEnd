@@ -30,6 +30,8 @@ app.use("/pacientes", pacienteRoutes);
 app.get("/health", (req, res) => res.json({ status: "ok" }));
 app.use("/servicios", servicioRoutes);
 
+app.use("/notificaciones", notificacionRoutes);
+
 app.use(notFoundHandler);
 app.use(errorLogger);
 app.use(errorHandler);
