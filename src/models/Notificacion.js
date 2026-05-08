@@ -8,8 +8,8 @@ const TipoNotificacion = {
     RECORDATORIO: "RECORDATORIO",
 };
 
-class Notificacion {
-    constructor({ id, destinatario,remitente, fechaLeida = new Date(), mensaje, leida = false, fechaCreacion = new Date(), turnoId = null,
+class Notificacion { // fechaLeida incializada como null, no se lee cuando se crea la notificación
+    constructor({ id, destinatario,remitente, fechaLeida = null, mensaje, leida = false, fechaCreacion = new Date(), turnoId = null, tipo = null,
     } = {}) {
         this.id = id;
         this.destinatario = destinatario;
@@ -19,6 +19,7 @@ class Notificacion {
         this.fechaCreacion = fechaCreacion;
         this.fechaLeida = fechaLeida;
         this.turnoId = turnoId; //?? o va en el mensaje escrito
+        this.tipo = tipo;
     }
 }
 
