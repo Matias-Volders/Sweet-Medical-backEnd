@@ -79,10 +79,6 @@ const reservarTurno = async (turnoId, pacienteId) => {
         throw new ConflictError("El turno no está disponible");
     }
 
-    const turno = await turnoRepo.getById(turnoId);
-    if (!turno) throw new NotFoundError("Turno no encontrado");
-    if (turno.estado !== "DISPONIBLE") throw new ConflictError("El turno no está disponible");
-
     return turnoRepo.update(turnoId, {
         pacienteId,
         estado: "RESERVADO",
