@@ -19,38 +19,6 @@ module.exports = router;
 
 /**
  * @swagger
- * /turnos/:
- *   get:
- *     summary: Obtiene todos los turnos
- *     tags: [Turnos]
- *     responses:
- *       '200':
- *         description: Turno obtenido exitosamente
- *       '400':
- *         description: Datos inválidos
- */
-
-/**
- * @swagger
- * /turnos/{id}:
- *   get:
- *     summary: Obtener una obra social por id
- *     tags: [Turnos]
- *     parameters:
- *       - in: path
- *         name: id
- *         required: true
- *         schema:
- *           type: string
- *     responses:
- *       '200':
- *         description: Turno obtenida exitosamente
- *       '404':
- *         description: Turno no encontrado
- */
-
-/**
- * @swagger
  * /turnos:
  *   post:
  *     summary: Crea un nuevo turno en base a la disponibilidad
@@ -81,4 +49,344 @@ module.exports = router;
  *         description: Turno creado exitosamente
  *       '400':
  *         description: Datos inválidos
+ */
+
+/**
+ * @swagger
+ * /turnos:
+ *   get:
+ *     summary: Obtiene todos los turnos
+ *     tags: [Turnos]
+ *     responses:
+ *       '200':
+ *         description: Turno obtenido exitosamente
+ */
+
+/**
+ * @swagger
+ * /turnos/{id}:
+ *   get:
+ *     summary: Obtener un turno por id
+ *     tags: [Turnos]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       '200':
+ *         description: Turno obtenida exitosamente
+ *       '404':
+ *         description: Turno no encontrado
+ */
+
+/**
+ * @swagger
+ * /turnos/buscar:
+ *   get:
+ *     summary: Buscar un turno
+ *     tags: [Turnos]
+ *     parameters:
+ *       - in: query
+ *         name: medicoId
+ *         required: false
+ *         schema:
+ *           type: string
+ *       - in: query
+ *         name: servicioId
+ *         required: false
+ *         schema:
+ *           type: string
+ *       - in: query
+ *         name: sede
+ *         required: false
+ *         schema:
+ *           type: string
+ *       - in: query
+ *         name: fechaDesde
+ *         required: false
+ *         schema:
+ *           type: string
+ *           example: "2026-05-10T10:00:00"
+ *       - in: query
+ *         name: fechaHasta
+ *         required: false
+ *         schema:
+ *           type: string
+ *           example: "2026-05-10T10:00:00"
+ *       - in: query
+ *         name: page
+ *         required: false
+ *         schema:
+ *           type: integer
+ *       - in: query
+ *         name: limit
+ *         required: false
+ *         schema:
+ *           type: integer
+ *       - in: query
+ *         name: ordenCampo
+ *         required: false
+ *         schema:
+ *           type: string
+ *           example: fechaHora
+ *       - in: query
+ *         name: ordenDireccion
+ *         required: false
+ *         schema:
+ *           type: string
+ *           enum: ["asc", "desc"]
+ *       - in: query
+ *         name: pacienteId
+ *         required: false
+ *         schema:
+ *           type: string
+ *     responses:
+ *       '200':
+ *         description: Turnos obtenidos exitosamente
+ */
+
+/**
+ * @swagger
+ * /turnos/medico/{id}:
+ *   get:
+ *     summary: Obtener los turnos por medico
+ *     tags: [Turnos]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       '200':
+ *         description: Turnos de medico obtenidos exitosamente
+ */
+
+/**
+ * @swagger
+ * /turnos/paciente/{id}/historial:
+ *   get:
+ *     summary: Obtener el historial de un paciente
+ *     tags: [Turnos]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       '200':
+ *         description: Historial de paciente obtenidos exitosamente
+ */
+
+/**
+ * @swagger
+ * /turnos/{id}/reservar:
+ *   patch:
+ *     summary: Reservar turno
+ *     tags: [Turnos]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *              - pacienteId
+ *             properties:
+ *              pacienteId:
+ *                  type: string
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       '200':
+ *         description: Turno modificado exitosamente
+ *       '400':
+ *         description: Datos inválidos
+ *       '404':
+ *         description: Turno no encontrado
+ *       '409':
+ *         description: El turno no está disponible
+ */
+
+/**
+ * @swagger
+ * /turnos/{id}/cancelar-paciente:
+ *   patch:
+ *     summary: Cancelar turno - Paciente
+ *     tags: [Turnos]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *              - motivo
+ *             properties:
+ *              motivo:
+ *                  type: string
+ *              pacienteId:
+ *                  type: string
+ *     parameters:
+ *      - in: path
+ *        name: id
+ *        required: true
+ *        schema:
+ *          type: string
+ *     responses:
+ *       '200':
+ *         description: Turno cancelado exitosamente
+ *       '400':
+ *         description: Datos inválidos
+ *       '404':
+ *         description: Turno no encontrado
+ *       '422':
+ *         description: Operación no permitida en el estado actual del turno
+ */
+
+/**
+ * @swagger
+ * /turnos/{id}/cancelar-medico:
+ *   patch:
+ *     summary: Cancelar turno - Medico
+ *     tags: [Turnos]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *              - motivo
+ *             properties:
+ *              motivo:
+ *                  type: string
+ *              medicoId:
+ *                  type: string
+ *     parameters:
+ *      - in: path
+ *        name: id
+ *        required: true
+ *        schema:
+ *          type: string
+ *     responses:
+ *       '200':
+ *         description: Turno cancelado exitosamente
+ *       '400':
+ *         description: Datos inválidos
+ *       '404':
+ *         description: Turno no encontrado
+ *       '422':
+ *         description: Operación no permitida en el estado actual del turno
+ */
+
+/**
+ * @swagger
+ * /turnos/{id}/realizado:
+ *   patch:
+ *     summary: Marca un turno como realizado
+ *     tags: [Turnos]
+ *     requestBody:
+ *      required: true
+ *      content:
+ *          application/json:
+ *              schema:
+ *                  type: object
+ *                  required:
+ *                   - medicoId
+ *                  properties:
+ *                   medicoId:
+ *                    type: string
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       '200':
+ *         description: Turno marcado como realizado exitosamente
+ *       '404':
+ *         description: Turno no encontrado
+ *       '422':
+ *         description: El turno no pertenece a este médico o no puede marcarse como realizado
+ */
+
+/**
+ * @swagger
+ * /turnos/{id}/propuesta-cambio:
+ *   patch:
+ *     summary: Proponer cambio de turno
+ *     tags: [Turnos]
+ *     requestBody:
+ *      required: true
+ *      content:
+ *          application/json:
+ *              schema:
+ *                  type: object
+ *                  required:
+ *                   - nuevaFechaHora
+ *                  properties:
+ *                   nuevaFechaHora:
+ *                    type: string
+ *                    format: date-time
+ *                    example: "2026-05-10T15:30:00.959Z"
+ *                   propuestoPor:
+ *                      type: string
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       '200':
+ *         description: Turno marcado como realizado exitosamente
+ *       '400':
+ *         description: La nueva fechaHora es obligatoria
+ *       '404':
+ *         description: Turno no encontrado
+ *       '409':
+ *         description: Ya existe una propuesta de cambio pendiente
+ *       '422':
+ *          description: No se puede proponer cambio en el estado actual del turno
+ */
+
+/**
+ * @swagger
+ * /turnos/{id}/responder-cambio:
+ *   patch:
+ *     summary: Responder ante un cambio
+ *     tags: [Turnos]
+ *     requestBody:
+ *      required: true
+ *      content:
+ *          application/json:
+ *              schema:
+ *                  type: object
+ *                  required:
+ *                   - aceptar
+ *                  properties:
+ *                   aceptar:
+ *                      type:  boolean
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       '200':
+ *         description: Turno marcado como realizado exitosamente
+ *       '404':
+ *         description: Turno no encontrado
+ *       '422':
+ *         description: No hay propuesta de cambio pendiente
  */
