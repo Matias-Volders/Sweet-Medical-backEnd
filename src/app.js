@@ -11,6 +11,7 @@ const disponibilidadRoutes = require("./routes/disponibilidadRoutes");
 const medicoRoutes         = require("./routes/medicoRoutes");
 const pacienteRoutes = require("./routes/pacienteRoutes");
 const servicioRoutes = require("./routes/servicioRoutes");
+const notificacionRoutes = require("./routes/notificacionRoutes");
 
 const { notFoundHandler } = require("./middlewares/notFoundHandler");
 const { errorLogger }     = require("./middlewares/errorLogger");
