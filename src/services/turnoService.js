@@ -1,8 +1,8 @@
 const turnoRepo          = require("../repositories/turnoRepository");
 const disponibilidadRepo = require("../repositories/disponibilidadRepository");
+const obraSocialService  = require("../services/obraSocialService");
 const { validarSlotDisponible, calcularCostoConCobertura } = require("../utils/turnoUtils");
 const { BadRequestError, NotFoundError, UnprocessableEntityError, ConflictError } = require("../errors/AppError");
-const Turno = require("../models/turno");
 const {validarPacienteExiste, validarMedicoExiste,} = require("../utils/validacionesUtils");
 const { validarObjectId } = require("../utils/mongoUtils");
 const serviceServicio = require("../services/servicioService")
@@ -33,9 +33,46 @@ const getHistorialPaciente = (pacienteId) => turnoRepo.getByPaciente(pacienteId)
 
 // ─── búsqueda ─────────────────────────────────────────────────────────────────
 
-const buscarTurnos = async ({ filtros = {}, paginacion = {}, orden = {} }) => {
+const buscarTurnos = async ({ filtros = {}, paginacion = {}, orden = {}, pacienteId } = {}) => {
     filtros.estado = "DISPONIBLE";
-    return turnoRepo.buscar({ filtros, paginacion, orden });
+    const { resultados, ...paginacionMeta } = await turnoRepo.buscar({ filtros, paginacion, orden });
+
+    // Sin pacienteId: devuelve turnos con precioBase como costo, sin cobertura
+    if (!pacienteId) {
+        const resultadosSinPaciente = resultados.map((turno) => {
+            const turnoObj   = turno.toObject ? turno.toObject() : { ...turno };
+            const precioBase = turnoObj.servicioId?.precioBase ?? 0;
+            return { ...turnoObj, costoFinal: precioBase, cobertura: "NO_CUBIERTO" };
+        });
+        return { ...paginacionMeta, resultados: resultadosSinPaciente };
+    }
+
+    // Buscar plan del paciente para calcular cobertura
+    const paciente = await validarPacienteExiste(pacienteId);
+    let plan = null;
+    if (paciente.planId) {
+        plan = await obraSocialService.getPlanById(paciente.planId);
+    }
+
+    // Enriquecer cada turno con info de cobertura
+    const resultadosConCobertura = resultados.map((turno) => {
+        const turnoObj = turno.toObject ? turno.toObject() : { ...turno };
+        const precioBase = turnoObj.servicioId?.precioBase ?? 0;
+
+        if (!plan) {
+            const { costoFinal, cobertura } = calcularCostoConCobertura(precioBase, null);
+            return { ...turnoObj, costoFinal, cobertura };
+        }
+
+        const coberturaPlan = plan.coberturas.find(
+            (c) => String(c.servicioId) === String(turnoObj.servicioId?._id ?? turnoObj.servicioId)
+        );
+        const porcentaje = coberturaPlan?.porcentajeCubierto ?? null;
+        const { costoFinal, cobertura } = calcularCostoConCobertura(precioBase, porcentaje);
+        return { ...turnoObj, costoFinal, cobertura };
+    });
+
+    return { ...paginacionMeta, resultados: resultadosConCobertura };
 };
 
 // ─── crear turno disponible ───────────────────────────────────────────────────
