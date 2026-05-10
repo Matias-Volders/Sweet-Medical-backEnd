@@ -1,0 +1,29 @@
+
+const DIAS_SEMANA = [
+    "domingo",
+    "lunes",
+    "martes",
+    "miercoles",
+    "jueves",
+    "viernes",
+    "sabado"
+];
+
+const normalizarDia = (dia) => {
+    if (!dia || typeof dia !== "string") {
+        throw new Error("El diaSemana es obligatorio");
+    }
+
+    const limpio = dia.trim().toLowerCase();
+
+    if (limpio === "miércoles") return "miercoles";
+    if (limpio === "sábado") return "sabado";
+
+    return limpio;
+};
+
+const obtenerDiaDeFecha = (fecha) => {
+    return DIAS_SEMANA[fecha.getDay()];
+};
+
+module.exports = { normalizarDia, obtenerDiaDeFecha, DIAS_SEMANA};
