@@ -149,7 +149,7 @@ const cancelarTurnoPaciente = async (turnoId, pacienteId, motivo) => {
     const turnoActualizado = await turnoRepo.updateEstado(turnoId, "CANCELADO", motivo, "PACIENTE");
 
     try {
-        await notificarTurnoCanceladoPaciente({turnoActualizado, motivo});
+        await notificarTurnoCanceladoPaciente({ turno: turnoActualizado, motivo});
     } catch (e) {
         console.error("Error creando notificación", e);
     }
@@ -171,7 +171,7 @@ const cancelarTurnoMedico = async (turnoId, medicoId, motivo) => {
 
     const turnoActualizado = await turnoRepo.updateEstado(turnoId, "CANCELADO", motivo, "MEDICO");
     try {
-        await notificarTurnoCanceladoMedico({turnoActualizado, motivo});
+        await notificarTurnoCanceladoMedico({turno: turnoActualizado, motivo});
     } catch (e) {
         console.error("Error creando notificación", e);
     }

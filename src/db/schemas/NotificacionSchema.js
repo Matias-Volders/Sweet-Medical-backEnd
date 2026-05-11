@@ -1,5 +1,5 @@
 const mongoose = require("mongoose");
-const { TipoNotificacion } = require("../models/Notificacion");
+const { TipoNotificacion } = require("../../models/Notificacion");
 
 const notificacionSchema = new mongoose.Schema({
 
