@@ -1,5 +1,6 @@
 require("dotenv").config();
 require("./db/schemas/ServicioSchema");
+require("./db/schemas/ObraSocialSchema");
 
 const express         = require("express");
 const swaggerUi       = require("swagger-ui-express");
@@ -12,6 +13,7 @@ const medicoRoutes         = require("./routes/medicoRoutes");
 const pacienteRoutes = require("./routes/pacienteRoutes");
 const servicioRoutes = require("./routes/servicioRoutes");
 const notificacionRoutes = require("./routes/notificacionRoutes");
+const obraSocialRoutes  = require("./routes/obraSocialRoutes");
 
 const { notFoundHandler } = require("./middlewares/notFoundHandler");
 const { errorLogger }     = require("./middlewares/errorLogger");
@@ -30,6 +32,7 @@ app.use("/medicos",          medicoRoutes);
 app.use("/pacientes", pacienteRoutes);
 app.get("/health", (req, res) => res.json({ status: "ok" }));
 app.use("/servicios", servicioRoutes);
+app.use("/obras-sociales", obraSocialRoutes);
 
 app.use("/notificaciones", notificacionRoutes);
 

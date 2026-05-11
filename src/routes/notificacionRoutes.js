@@ -9,3 +9,60 @@ router.patch("/:id/leida",                            controller.marcarComoLeida
 
 
 module.exports = router;
+
+/**
+ * @swagger
+ * /notificaciones/usuario/{id}/leidas:
+ *   get:
+ *     summary: Obtiene todos las notificaciones leidas de un usuario
+ *     tags: [Notificaciones]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       '200':
+ *         description:  Notificaciones leidas obtenidas exitosamente
+ *       '404':
+ *         description: Usuario no encontrado
+ */
+
+/**
+ * @swagger
+ * /notificaciones/usuario/{id}/no-leidas:
+ *   get:
+ *     summary: Obtiene todos las notificaciones no leidas de un usuario
+ *     tags: [Notificaciones]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       '200':
+ *         description:  Notificaciones no-leidas obtenidas exitosamente
+ *       '404':
+ *         description: Usuario no encontrado
+ */
+
+/**
+ * @swagger
+ * /notificaciones/{id}/leida:
+ *   patch:
+ *     summary: Marca una notificación como leída
+ *     tags: [Notificaciones]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       '200':
+ *         description:  Notificación marcada como leída exitosamente
+ *       '404':
+ *         description: Notificacion no encontrada
+ */

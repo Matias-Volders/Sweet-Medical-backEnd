@@ -10,3 +10,5 @@ const getNoLeidasByUserId = (id) => NotificacionSchema.find({
 
 const marcarComoLeida = (notificacion) => 
     NotificacionSchema.findByIdAndUpdate(id, {leida: true,fechaLeida: new Date()},{new: true});
+
+const create = (data) => NotificacionSchema.create(data);

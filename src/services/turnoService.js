@@ -1,11 +1,12 @@
 const turnoRepo          = require("../repositories/turnoRepository");
 const disponibilidadRepo = require("../repositories/disponibilidadRepository");
+const obraSocialService  = require("../services/obraSocialService");
 const { validarSlotDisponible, calcularCostoConCobertura } = require("../utils/turnoUtils");
 const { BadRequestError, NotFoundError, UnprocessableEntityError, ConflictError } = require("../errors/AppError");
-const Turno = require("../models/turno");
 const {validarPacienteExiste, validarMedicoExiste,} = require("../utils/validacionesUtils");
 const { validarObjectId } = require("../utils/mongoUtils");
-const serviceServicio = require("../services/servicioService")
+const serviceServicio = require("../services/servicioService");
+const { notificarTurnoReservado, notificarTurnoCanceladoPaciente, notificarTurnoCanceladoMedico } = require("./notificacionServices");
 
 // ─── helpers ─────────────────────────────────────────────────────────────────
 
@@ -33,9 +34,46 @@ const getHistorialPaciente = (pacienteId) => turnoRepo.getByPaciente(pacienteId)
 
 // ─── búsqueda ─────────────────────────────────────────────────────────────────
 
-const buscarTurnos = async ({ filtros = {}, paginacion = {}, orden = {} }) => {
+const buscarTurnos = async ({ filtros = {}, paginacion = {}, orden = {}, pacienteId } = {}) => {
     filtros.estado = "DISPONIBLE";
-    return turnoRepo.buscar({ filtros, paginacion, orden });
+    const { resultados, ...paginacionMeta } = await turnoRepo.buscar({ filtros, paginacion, orden });
+
+    // Sin pacienteId: devuelve turnos con precioBase como costo, sin cobertura
+    if (!pacienteId) {
+        const resultadosSinPaciente = resultados.map((turno) => {
+            const turnoObj   = turno.toObject ? turno.toObject() : { ...turno };
+            const precioBase = turnoObj.servicioId?.precioBase ?? 0;
+            return { ...turnoObj, costoFinal: precioBase, cobertura: "NO_CUBIERTO" };
+        });
+        return { ...paginacionMeta, resultados: resultadosSinPaciente };
+    }
+
+    // Buscar plan del paciente para calcular cobertura
+    const paciente = await validarPacienteExiste(pacienteId);
+    let plan = null;
+    if (paciente.planId) {
+        plan = await obraSocialService.getPlanById(paciente.planId);
+    }
+
+    // Enriquecer cada turno con info de cobertura
+    const resultadosConCobertura = resultados.map((turno) => {
+        const turnoObj = turno.toObject ? turno.toObject() : { ...turno };
+        const precioBase = turnoObj.servicioId?.precioBase ?? 0;
+
+        if (!plan) {
+            const { costoFinal, cobertura } = calcularCostoConCobertura(precioBase, null);
+            return { ...turnoObj, costoFinal, cobertura };
+        }
+
+        const coberturaPlan = plan.coberturas.find(
+            (c) => String(c.servicioId) === String(turnoObj.servicioId?._id ?? turnoObj.servicioId)
+        );
+        const porcentaje = coberturaPlan?.porcentajeCubierto ?? null;
+        const { costoFinal, cobertura } = calcularCostoConCobertura(precioBase, porcentaje);
+        return { ...turnoObj, costoFinal, cobertura };
+    });
+
+    return { ...paginacionMeta, resultados: resultadosConCobertura };
 };
 
 // ─── crear turno disponible ───────────────────────────────────────────────────
@@ -79,15 +117,19 @@ const reservarTurno = async (turnoId, pacienteId) => {
         throw new ConflictError("El turno no está disponible");
     }
 
-    const turno = await turnoRepo.getById(turnoId);
-    if (!turno) throw new NotFoundError("Turno no encontrado");
-    if (turno.estado !== "DISPONIBLE") throw new ConflictError("El turno no está disponible");
-
-    return turnoRepo.update(turnoId, {
+    const turnoActualizado = await turnoRepo.update(turnoId, {
         pacienteId,
         estado: "RESERVADO",
         $push: { historialEstados: { estado: "RESERVADO", fecha: new Date() } },
     });
+
+    try { // para que no rompa reservar turno si falla la notificacion
+        await notificarTurnoReservado(turnoActualizado);
+    } catch (e) {
+        console.error("Error creando notificación", e);
+    }
+
+    return turnoActualizado;
 };
 
 // ─── cancelar ────────────────────────────────────────────────────────────────
@@ -104,7 +146,15 @@ const cancelarTurnoPaciente = async (turnoId, pacienteId, motivo) => {
 
     _verificarAnticipoMinimo(turno.fechaHora);
 
-    return turnoRepo.updateEstado(turnoId, "CANCELADO", motivo, "PACIENTE");
+    const turnoActualizado = await turnoRepo.updateEstado(turnoId, "CANCELADO", motivo, "PACIENTE");
+
+    try {
+        await notificarTurnoCanceladoPaciente({turnoActualizado, motivo});
+    } catch (e) {
+        console.error("Error creando notificación", e);
+    }
+
+    return turnoActualizado;
 };
 
 const cancelarTurnoMedico = async (turnoId, medicoId, motivo) => {
@@ -119,7 +169,14 @@ const cancelarTurnoMedico = async (turnoId, medicoId, motivo) => {
 
     _verificarAnticipoMinimo(turno.fechaHora);
 
-    return turnoRepo.updateEstado(turnoId, "CANCELADO", motivo, "MEDICO");
+    const turnoActualizado = await turnoRepo.updateEstado(turnoId, "CANCELADO", motivo, "MEDICO");
+    try {
+        await notificarTurnoCanceladoMedico({turnoActualizado, motivo});
+    } catch (e) {
+        console.error("Error creando notificación", e);
+    }
+
+    return turnoActualizado;
 };
 
 // ─── marcar realizado ─────────────────────────────────────────────────────────

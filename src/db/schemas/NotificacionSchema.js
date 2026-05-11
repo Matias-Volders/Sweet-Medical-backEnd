@@ -3,7 +3,9 @@ const { TipoNotificacion } = require("../models/Notificacion");
 
 const notificacionSchema = new mongoose.Schema({
 
-    destinatario: { type: mongoose.Schema.Types.ObjectId, required: true },
+    destinatario: { 
+        type: mongoose.Schema.Types.ObjectId,
+        required: true },
     remitente: {
         type: mongoose.Schema.Types.ObjectId,
         required: false,
