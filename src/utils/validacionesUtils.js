@@ -2,9 +2,10 @@
 const pacienteRepo = require("../repositories/pacienteRepository");
 const medicoRepo = require("../repositories/medicoRepository");
 const notificacionRepo = require("../repositories/notificacionRepository");
+const servicioRepo = require("../repositories/servicioRepository")
 
 const { validarObjectId } = require("../utils/mongoUtils");
-const { NotFoundError } = require("../errors/AppError");
+const { NotFoundError, BadRequestError, ConflictError} = require("../errors/AppError");
 
 const validarPacienteExiste = async (pacienteId) => {
     validarObjectId(pacienteId, "El pacienteId");
@@ -55,9 +56,23 @@ const validarNotificacionExiste = async (notificacionId) => {
 
 };
 
+const validarNombreServicio = async (nuevoNombre) => {
+    const nombre = await servicioRepo.getByNombre(nuevoNombre);
+    if (nombre){
+        throw new ConflictError("Ya existe el servicio con ese nombre");
+    }
+};
+
+const validarTipoServicio = (tipo) => {
+    const TIPOS_VALIDOS = ["ESPECIALIDAD", "PRACTICA"];
+    if (!TIPOS_VALIDOS.includes(tipo)) throw new BadRequestError("El tipo debe ser ESPECIALIDAD o PRACTICA");
+};
+
 module.exports = {
     validarPacienteExiste,
     validarMedicoExiste,
     validarUsuarioExiste,
     validarNotificacionExiste,
+    validarNombreServicio,
+    validarTipoServicio
 };

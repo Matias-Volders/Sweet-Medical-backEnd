@@ -33,6 +33,7 @@ module.exports = router;
  *                  enum: [ESPECIALIDAD, PRACTICA]
  *               duracionMinutos:
  *                  type: integer
+ *                  example: 5
  *               precioBase:
  *                  type: number
  *     responses:
@@ -40,6 +41,8 @@ module.exports = router;
  *         description: Servicio creado exitosamente
  *       '400':
  *         description: Datos inválidos
+ *       '409':
+ *         description: Ya existe un recurso con esos datos
  */
 
 /**
@@ -90,6 +93,11 @@ module.exports = router;
  *               tipo:
  *                 type: string
  *                 enum: [ESPECIALIDAD, PRACTICA]
+ *               duracionMinutos:
+ *                  type: integer
+ *                  example: 5
+ *               precioBase:
+ *                  type: number
  *     parameters:
  *       - in: path
  *         name: id
