@@ -6,9 +6,25 @@ const getLeidasByUserId = (id) => NotificacionSchema.find({
 
 const getNoLeidasByUserId = (id) => NotificacionSchema.find({
     destinatario: id,
-    leida: true });
+    leida: false });
 
-const marcarComoLeida = (notificacion) => 
-    NotificacionSchema.findByIdAndUpdate(id, {leida: true,fechaLeida: new Date()},{new: true});
+const marcarComoLeida = (id) => NotificacionSchema.findByIdAndUpdate(
+        id,
+        {
+            leida: true,
+            fechaLeida: new Date()
+        },
+        { new: true }
+    );
 
 const create = (data) => NotificacionSchema.create(data);
+
+const getById = (id) => NotificacionSchema.findById(id);
+
+module.exports = {
+    create,
+    getLeidasByUserId,
+    getNoLeidasByUserId,
+    marcarComoLeida,
+    getById,
+};

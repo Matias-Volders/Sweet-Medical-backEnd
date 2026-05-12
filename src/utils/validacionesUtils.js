@@ -42,10 +42,10 @@ const validarUsuarioExiste = async (usuarioId) => {
 
 };
 
-const validarNotificacionExiste = async (notificocionId) => {
-    validarObjectId(notificocionId, "La notificacionID");
+const validarNotificacionExiste = async (notificacionId) => {
+    validarObjectId(notificacionId, "La notificacionID");
 
-    const notificacion = await notificacionRepo.getById(notificocionId);
+    const notificacion = await notificacionRepo.getById(notificacionId);
 
     if (!notificacion) {
         throw new NotFoundError("Notificación no encontrada");

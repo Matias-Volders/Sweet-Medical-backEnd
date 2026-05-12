@@ -1,6 +1,6 @@
 const express    = require("express");
 const router     = express.Router();
-const controller = require("../controllers/notificacionesController");
+const controller = require("../controllers/notificacionController");
 
 router.get("/usuario/:usuarioId/leidas",        controller.getLeidas);
 router.get("/usuario/:usuarioId/no-leidas",     controller.getNoLeidas);

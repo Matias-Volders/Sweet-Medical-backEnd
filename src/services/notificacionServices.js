@@ -4,6 +4,7 @@ const medicoRepo = require("../repositories/medicoRepository");
 const pacienteRepo = require("../repositories/pacienteRepository");
 const servicioRepo = require("../repositories/servicioRepository");
 const { TipoNotificacion } = require("../models/Notificacion");
+const { formatearFechaHora } = require("../utils/dateUtils");
 
 
 const getLeidasByUserId = async (userId) => {
@@ -31,7 +32,6 @@ const crearNotificacion = async ({
     tipo,
     turnoId = null,
 }) => {
-
     return repo.create({
         destinatario,
         remitente,
@@ -44,14 +44,13 @@ const crearNotificacion = async ({
 };
 
 const notificarTurnoReservado = async (turno) => {
-
     const paciente = await pacienteRepo.getById(turno.pacienteId);
     const servicio = await servicioRepo.getById(turno.servicioId);
 
     return crearNotificacion({
         destinatario: turno.medicoId,
         remitente: turno.pacienteId,
-        mensaje: `${paciente.nombre} reservó un turno de ${servicio.nombre}. para el día ${turno.fechaHora}`,
+        mensaje: `${paciente.nombre} reservó un turno de ${servicio.nombre}. para el día ${formatearFechaHora(turno.fechaHora)}`,
         tipo: TipoNotificacion.TURNO_RESERVADO,
         turnoId: turno._id,
     });
@@ -64,7 +63,7 @@ const notificarTurnoCanceladoMedico = async ({turno, motivo = null,}) => {
     return crearNotificacion({
         destinatario: turno.pacienteId,
         remitente: turno.medicoId,
-        mensaje: `${medico.nombre} canceló el turno del ${turno.fechaHora}. Motivo: ${motivo}.`,
+        mensaje: `${medico.nombre} canceló el turno del ${formatearFechaHora(turno.fechaHora)}. Motivo: ${motivo}.`,
         tipo: TipoNotificacion.TURNO_CANCELADO,
         turnoId: turno._id,
     });
@@ -77,7 +76,7 @@ const notificarTurnoCanceladoPaciente = async ({ turno, motivo = null,}) => {
     return crearNotificacion({
         destinatario: turno.medicoId,
         remitente: turno.pacienteId,
-        mensaje: `${paciente.nombre} canceló el turno del ${turno.fechaHora}. Motivo: ${motivo}.`,
+        mensaje: `${paciente.nombre} canceló el turno del ${formatearFechaHora(turno.fechaHora)}. Motivo: ${motivo}.`,
         tipo: TipoNotificacion.TURNO_CANCELADO,
         turnoId: turno._id,
     });
@@ -89,10 +88,20 @@ const notificarTurnoAceptado = async (turno) => {
     return crearNotificacion({
         destinatario: turno.pacienteId,
         remitente: turno.medicoId,
-        mensaje: `${medico.nombre} aceptó el turno del ${turno.fechaHora}. Motivo: ${motivo}.`,
+        mensaje: `${medico.nombre} aceptó el turno del ${formatearFechaHora(turno.fechaHora)}. Motivo: ${motivo}.`,
         tipo: TipoNotificacion.TURNO_ACEPTADO,
         turnoId: turno._id,
     });
+};
+
+const notificarRecordatorioTurno = async (turno, destinatarioId) => {
+        return crearNotificacion({
+        destinatario: destinatarioId,
+        turnoId: turno._id,
+        tipo: TipoNotificacion.RECORDATORIO,
+        mensaje: `Recordatorio: tiene un turno el ${formatearFechaHora(turno.fechaHora)}`,
+        });
+
 };
 
 module.exports = {
@@ -101,4 +110,7 @@ module.exports = {
     notificarTurnoCanceladoPaciente,
     notificarTurnoCanceladoMedico,
     notificarTurnoAceptado,
+    getLeidasByUserId,
+    getNoLeidasByUserId,
+    marcarComoLeida,
 };

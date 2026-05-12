@@ -27,4 +27,11 @@ const obtenerDiaDeFecha = (fecha) => {
     return DIAS_SEMANA[fecha.getDay()];
 };
 
-module.exports = { normalizarDia, obtenerDiaDeFecha, DIAS_SEMANA};
+const formatearFechaHora = (fecha) => {
+    return new Date(fecha).toLocaleString("es-AR", {
+        dateStyle: "short",
+        timeStyle: "short",
+    });
+};
+
+module.exports = { normalizarDia, obtenerDiaDeFecha, DIAS_SEMANA, formatearFechaHora};
