@@ -6,6 +6,9 @@ router.get("/usuario/:usuarioId/leidas",        controller.getLeidas);
 router.get("/usuario/:usuarioId/no-leidas",     controller.getNoLeidas);
 router.patch("/:id/leida",                            controller.marcarComoLeida);
 
+// endpoint para testear 
+router.post("/usuario/:usuarioId/recordatorios",        controller.generarRecordatoriosManiana);
+
 
 
 module.exports = router;

@@ -5,7 +5,8 @@ const pacienteRepo = require("../repositories/pacienteRepository");
 const servicioRepo = require("../repositories/servicioRepository");
 const { TipoNotificacion } = require("../models/Notificacion");
 const { formatearFechaHora } = require("../utils/dateUtils");
-
+const turnoRepo = require("../repositories/turnoRepository");
+const { obtenerRangoManiana } = require("../utils/dateUtils");
 
 const getLeidasByUserId = async (userId) => {
     await validarUsuarioExiste(userId);
@@ -88,7 +89,7 @@ const notificarTurnoAceptado = async (turno) => {
     return crearNotificacion({
         destinatario: turno.pacienteId,
         remitente: turno.medicoId,
-        mensaje: `${medico.nombre} aceptó el turno del ${formatearFechaHora(turno.fechaHora)}. Motivo: ${motivo}.`,
+        mensaje: `${medico.nombre} aceptó el turno del ${formatearFechaHora(turno.fechaHora)}.`,
         tipo: TipoNotificacion.TURNO_ACEPTADO,
         turnoId: turno._id,
     });
@@ -104,6 +105,37 @@ const notificarRecordatorioTurno = async (turno, destinatarioId) => {
 
 };
 
+// Dado un usuario debe llamar a notificarRecordatorioTurno por cada turno que tenga mañana ese usuario
+const generarRecordatoriosManiana = async (usuarioId) => {
+    await validarUsuarioExiste(usuarioId);
+
+    const medico = await medicoRepo.getById(usuarioId);
+
+    const { desde, hasta } = obtenerRangoManiana();
+
+    const filtros = {
+        estado: "RESERVADO",
+        fechaHoraDesde: desde,
+        fechaHoraHasta: hasta,
+    };
+
+    if (medico) {
+        filtros.medicoId = usuarioId;
+    } else {
+        filtros.pacienteId = usuarioId;
+    }
+
+    const { resultados } = await turnoRepo.buscar({
+        filtros,
+    });
+
+    for (const turno of resultados) {
+        await notificarRecordatorioTurno(turno, usuarioId);
+    }
+
+    return resultados;
+};
+
 module.exports = {
     crearNotificacion,
     notificarTurnoReservado,
@@ -113,4 +145,5 @@ module.exports = {
     getLeidasByUserId,
     getNoLeidasByUserId,
     marcarComoLeida,
+    generarRecordatoriosManiana,
 };

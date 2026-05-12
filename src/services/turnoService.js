@@ -234,9 +234,42 @@ const responderPropuestaCambio = async (turnoId, aceptar) => {
     return turnoRepo.getById(turnoId);
 };
 
+// ─── Auxiliares para notificaciones Recordatorio  ────────────────
+const _getTurnosReservadosEntreFechas = async (filtro, desde, hasta) => {
+    return turnoRepo.buscar({
+      filtros: {
+        ...filtro,
+        estado: "RESERVADO",
+        fechaHoraDesde: desde,
+        fechaHoraHasta: hasta,
+      }  
+    });
+}
+
+const getTurnosReservadosManianaByPaciente = async (pacienteId) => {
+    const { desde, hasta } = obtenerRangoManiana();
+
+    return _getTurnosReservadosEntreFechas(
+        { pacienteId },
+        desde,
+        hasta
+    );
+};
+
+const getTurnosReservadosManianaByMedico = async (medicoId) => {
+    const { desde, hasta } = obtenerRangoManiana();
+
+    return _getTurnosReservadosEntreFechas(
+        { medicoId },
+        desde,
+        hasta
+    );
+};
+
 module.exports = {
     getTurnos, getTurnoById, getTurnosByMedico, getHistorialPaciente,
     buscarTurnos, crearTurnoDisponible, reservarTurno,
     cancelarTurnoPaciente, cancelarTurnoMedico,
     marcarRealizado, proponerCambioFecha, responderPropuestaCambio,
+    getTurnosReservadosManianaByMedico, getTurnosReservadosManianaByPaciente,
 };

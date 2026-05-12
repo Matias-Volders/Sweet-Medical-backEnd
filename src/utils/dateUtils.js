@@ -34,4 +34,17 @@ const formatearFechaHora = (fecha) => {
     });
 };
 
-module.exports = { normalizarDia, obtenerDiaDeFecha, DIAS_SEMANA, formatearFechaHora};
+const obtenerRangoManiana = () => {
+    const desde = new Date();
+
+    desde.setDate(desde.getDate() + 1);
+    desde.setHours(0, 0, 0, 0);
+
+    const hasta = new Date(desde);
+
+    hasta.setHours(23, 59, 59, 999);
+
+    return { desde, hasta };
+};
+
+module.exports = { normalizarDia, obtenerDiaDeFecha, DIAS_SEMANA, formatearFechaHora, obtenerRangoManiana};

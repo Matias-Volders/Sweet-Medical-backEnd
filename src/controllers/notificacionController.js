@@ -21,4 +21,17 @@ const marcarComoLeida = async (req, res, next) => {
 
 };
 
-module.exports = {getLeidas , getNoLeidas, marcarComoLeida};
+// Controller para testear 
+const generarRecordatoriosManiana = async (req, res, next) => {
+    try {
+        const result = await service.generarRecordatoriosManiana(
+            req.params.usuarioId
+        );
+
+        res.status(201).json(result);
+    } catch (e) {
+        next(e);
+    }
+};
+
+module.exports = {getLeidas , getNoLeidas, marcarComoLeida, generarRecordatoriosManiana};
