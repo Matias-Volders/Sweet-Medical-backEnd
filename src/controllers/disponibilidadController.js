@@ -1,54 +1,42 @@
 const service = require("../services/disponibilidadService");
 
-const getDisponibilidades = (req, res) => { // se obtiene la disponibilidad del services
-    res.json(service.getDisponibilidades());
+const getDisponibilidades = async (req, res, next) => {
+    try {
+        res.json(await service.getDisponibilidades());
+    } catch (e) { next(e); }
 };
 
-const getDisponibilidadById = (req, res) => {
+const getDisponibilidadById = async (req, res, next) => {
     try {
-        const disponibilidad = service.getDisponibilidadById(req.params.id);
-        res.json(disponibilidad);
-    } catch (error) {
-        if (error.message === "Disponibilidad no encontrada") {
-            return res.status(404).json({ error: error.message });
-        }
-        res.status(400).json({ error: error.message });
-    }
+        res.json(await service.getDisponibilidadById(req.params.id));
+    } catch (e) { next(e); }
 };
 
-const createDisponibilidad = (req, res) => { //creamos la disponibilidad usamos try and
+const getDisponibilidadByMedico = async (req, res, next) => {
     try {
-        const result = service.createDisponibilidad(req.body);
-        res.status(201).json(result);
-
-    } catch (error) {
-        res.status(400).json({ error: error.message });
-    }
+        res.json(await service.getDisponibilidadByMedico(req.params.id));
+    } catch (e) { next(e); }
 };
 
-const deleteDisponibilidad = (req, res) => {
+const createDisponibilidad = async (req, res, next) => {
     try {
-        service.deleteDisponibilidad(req.params.id);
+        res.status(201).json(await service.createDisponibilidad(req.body));
+    } catch (e) { next(e); }
+};
+
+const deleteDisponibilidad = async (req, res, next) => {
+    try {
+        await service.deleteDisponibilidad(req.params.id);
         res.json({ message: "Disponibilidad eliminada" });
-
-    } catch (error) {
-        if (error.message === "Disponibilidad no encontrada") {
-            return res.status(404).json({ error: error.message });
-        }
-        res.status(400).json({ error: error.message });
-    }
+    } catch (e) { next(e); }
 };
 
-const updateDisponibilidad = (req, res) => {
+const updateDisponibilidad = async (req, res, next) => {
     try {
-        const result = service.updateDisponibilidad(req.params.id, req.body);
-        res.status(200).json(result);
-    } catch (error) {
-        if (error.message === "Disponibilidad no encontrada") {
-            return res.status(404).json({ error: error.message });
-        }
-        res.status(400).json({ error: error.message });
-    }
+        res.json(await service.updateDisponibilidad(req.params.id, req.body));
+    } catch (e) { next(e); }
 };
 
-module.exports = { getDisponibilidades, getDisponibilidadById, createDisponibilidad, deleteDisponibilidad, updateDisponibilidad };
+module.exports = {
+    getDisponibilidades, getDisponibilidadById, getDisponibilidadByMedico, createDisponibilidad, deleteDisponibilidad, updateDisponibilidad,
+};
