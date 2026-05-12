@@ -18,6 +18,11 @@ const fechaFutura = (horasExtra = 24) => {
     d.setHours(d.getHours() + horasExtra);
     return d;
 };
+jest.mock("../../src/services/notificacionServices", () => ({
+    notificarTurnoReservado: jest.fn(),
+    notificarTurnoCanceladoPaciente: jest.fn(),
+    notificarTurnoCanceladoMedico: jest.fn(),
+}));
 
 const makeTurno = (overrides = {}) => ({
     _id:             "turno-1",
@@ -65,7 +70,7 @@ describe("crearTurnoDisponible", () => {
     const fecha      = fechaFutura(48);
     const dia        = diasSemana[fecha.getDay()];
     const hora       = `${String(fecha.getHours()).padStart(2, "0")}:00`;
-    const horaFin    = `${String(fecha.getHours() + 2).padStart(2, "0")}:00`;
+    const horaFin = `${String((fecha.getHours() + 2) % 24).padStart(2, "0")}:00`;
 
     const dataValida = {
         medicoId:   "medico-1",
@@ -241,7 +246,7 @@ describe("proponerCambioFecha", () => {
     const nuevaFecha = fechaFutura(72);
     const dia        = diasSemana[nuevaFecha.getDay()];
     const hora       = `${String(nuevaFecha.getHours()).padStart(2, "0")}:00`;
-    const horaFin    = `${String(nuevaFecha.getHours() + 2).padStart(2, "0")}:00`;
+    const horaFin = `${String((nuevaFecha.getHours() + 2) % 24).padStart(2, "0")}:00`; 
 
     it("registra la propuesta si la nueva fecha tiene disponibilidad", async () => {
         const turno = makeTurno({ medicoId: "medico-1" });
