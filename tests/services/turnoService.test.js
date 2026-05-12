@@ -13,9 +13,12 @@ const mongoUtils         = require("../../src/utils/mongoUtils");
 const servicioService    = require("../../src/services/servicioService");
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
-const fechaFutura = (horasExtra = 24) => {
+const fechaFutura = (diasExtra = 7, hora = 10, minutos = 0) => {
     const d = new Date();
-    d.setHours(d.getHours() + horasExtra);
+
+    d.setDate(d.getDate() + diasExtra);
+    d.setHours(hora, minutos, 0, 0);
+
     return d;
 };
 
@@ -62,10 +65,10 @@ describe("getTurnoById", () => {
 // ─── crearTurnoDisponible ─────────────────────────────────────────────────────
 describe("crearTurnoDisponible", () => {
     const diasSemana = ["domingo", "lunes", "martes", "miercoles", "jueves", "viernes", "sabado"];
-    const fecha      = fechaFutura(48);
-    const dia        = diasSemana[fecha.getDay()];
-    const hora       = `${String(fecha.getHours()).padStart(2, "0")}:00`;
-    const horaFin    = `${String(fecha.getHours() + 2).padStart(2, "0")}:00`;
+    const fecha = fechaFutura(7, 10);
+    const dia = diasSemana[fecha.getDay()];
+    const hora = "09:00";
+    const horaFin = "13:00";
 
     const dataValida = {
         medicoId:   "medico-1",
@@ -238,10 +241,10 @@ describe("marcarRealizado", () => {
 // ─── proponerCambioFecha ──────────────────────────────────────────────────────
 describe("proponerCambioFecha", () => {
     const diasSemana = ["domingo", "lunes", "martes", "miercoles", "jueves", "viernes", "sabado"];
-    const nuevaFecha = fechaFutura(72);
-    const dia        = diasSemana[nuevaFecha.getDay()];
-    const hora       = `${String(nuevaFecha.getHours()).padStart(2, "0")}:00`;
-    const horaFin    = `${String(nuevaFecha.getHours() + 2).padStart(2, "0")}:00`;
+    const nuevaFecha = fechaFutura(8, 11);
+    const dia = diasSemana[nuevaFecha.getDay()];
+    const hora = "09:00";
+    const horaFin = "13:00";
 
     it("registra la propuesta si la nueva fecha tiene disponibilidad", async () => {
         const turno = makeTurno({ medicoId: "medico-1" });
