@@ -14,7 +14,8 @@ const getDisponibilidadById = async (req, res, next) => {
 
 const getDisponibilidadByMedico = async (req, res, next) => {
     try {
-        res.json(await service.getDisponibilidadByMedico(req.params.id));
+        const { tipoServicio, servicioId } = req.query;
+        res.json(await service.getDisponibilidadByMedico(req.params.id, { tipoServicio, servicioId }));
     } catch (e) { next(e); }
 };
 

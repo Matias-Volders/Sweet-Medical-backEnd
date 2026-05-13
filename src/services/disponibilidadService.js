@@ -14,9 +14,23 @@ const getDisponibilidadById = async (id) => {
     return disponibilidad;
 };
 
-const getDisponibilidadByMedico = async (id) => {
+const getDisponibilidadByMedico = async (id, filtros = {}) => {
     const disponibilidades = await repo.getByMedico(id);
-    return disponibilidades;
+
+    if (!filtros.tipoServicio && !filtros.servicioId) return disponibilidades;
+
+    const ServicioSchema = require("../db/schemas/ServicioSchema");
+    const ids = disponibilidades.map((d) => d.servicioId);
+    const servicios = await ServicioSchema.find({ _id: { $in: ids } }).select("_id tipo").lean();
+    const mapaServicios = Object.fromEntries(servicios.map((s) => [String(s._id), s]));
+
+    return disponibilidades.filter((d) => {
+        const srv = mapaServicios[String(d.servicioId)];
+        if (!srv) return false;
+        if (filtros.servicioId && String(d.servicioId) !== String(filtros.servicioId)) return false;
+        if (filtros.tipoServicio && srv.tipo !== filtros.tipoServicio) return false;
+        return true;
+    });
 };
 
 const createDisponibilidad = async (data) => {

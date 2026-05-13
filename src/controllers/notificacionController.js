@@ -16,7 +16,7 @@ const getNoLeidas = async (req, res, next) => {
 
 const marcarComoLeida = async (req, res, next) => {
     try{
-        res.status(200).json(await service.marcarComoLeida(req.params.id));
+        res.status(200).json(await service.marcarComoLeida(req.params.usuarioId));
     }catch (e) {next(e); }
 
 };
