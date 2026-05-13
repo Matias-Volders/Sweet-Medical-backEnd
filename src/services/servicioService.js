@@ -1,6 +1,6 @@
-const servicioRepo = require("../repositories/servicioRepository")
-const { BadRequestError, NotFoundError, ConflictError} = require("../errors/AppError")
-const { validarTipoServicio, validarNombreServicio } = require("../utils/validacionesUtils")
+const servicioRepo = require("../repositories/servicioRepository");
+const { BadRequestError, NotFoundError, ConflictError} = require("../errors/AppError");
+const { validarTipoServicio, validarNombreServicio } = require("../utils/validacionesUtils");
 
 const getServicios = () => servicioRepo.getAll();
 
@@ -30,9 +30,30 @@ const update = async (id, data) => {
     return servicioRepo.update(id, data);
 };
 
+const turnoRepo = require("../repositories/turnoRepository");
+
 const updateEstado = async (id, activo) => {
     const servicio = await servicioRepo.getById(id);
     if (!servicio) throw new NotFoundError("Servicio no encontrado");
+
+    if (activo === false || activo === "false") {
+        const ahora = new Date();
+        const { resultados: turnosFuturos } = await turnoRepo.buscar({
+            filtros: {
+                servicioId: id,
+                fechaHoraDesde: ahora,
+            },
+        });
+        const activos = turnosFuturos.filter((t) =>
+            ["DISPONIBLE", "RESERVADO", "CONFIRMADO"].includes(t.estado)
+        );
+        if (activos.length > 0) {
+            throw new ConflictError(
+                `No se puede desactivar el servicio: tiene ${activos.length} turno(s) futuro(s) activo(s)`
+            );
+        }
+    }
+
     return servicioRepo.updateEstado(id, activo);
 };
 

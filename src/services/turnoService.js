@@ -6,7 +6,8 @@ const { BadRequestError, NotFoundError, UnprocessableEntityError, ConflictError 
 const {validarPacienteExiste, validarMedicoExiste,} = require("../utils/validacionesUtils");
 const { validarObjectId } = require("../utils/mongoUtils");
 const serviceServicio = require("../services/servicioService");
-const { notificarTurnoReservado, notificarTurnoCanceladoPaciente, notificarTurnoCanceladoMedico } = require("./notificacionServices");
+const { notificarTurnoReservado, notificarTurnoCanceladoPaciente, notificarTurnoCanceladoMedico, notificarTurnoAceptado } = require("./notificacionServices");
+const { obtenerRangoManiana } = require("../utils/dateUtils");
 
 // ─── helpers ─────────────────────────────────────────────────────────────────
 
@@ -30,39 +31,63 @@ const getTurnoById = async (id) => {
 
 const getTurnosByMedico = (medicoId) => turnoRepo.getByMedico(medicoId);
 
-const getHistorialPaciente = (pacienteId) => turnoRepo.getByPaciente(pacienteId);
+const getHistorialPaciente = async (pacienteId) => {
+    const paciente = await validarPacienteExiste(pacienteId);
+    const turnos   = await turnoRepo.getByPaciente(pacienteId);
+
+    if (!paciente.planId) return turnos;
+
+    const plan = await obraSocialService.getPlanById(paciente.planId);
+
+    return turnos.map((turno) => {
+        const turnoObj = turno.toObject ? turno.toObject() : { ...turno };
+        const { medicoId, servicioId, ...resto } = turnoObj;
+
+        const coberturaPlan = plan?.coberturas.find(
+            (c) => String(c.servicioId) === String(servicioId?._id ?? servicioId)
+        );
+        const porcentaje = coberturaPlan?.porcentajeCubierto ?? null;
+        const precioBase = servicioId?.precioBase ?? turnoObj.costo ?? 0;
+        const { costoFinal, cobertura } = calcularCostoConCobertura(precioBase, porcentaje);
+
+        return {
+            ...resto,
+            profesional: medicoId,
+            servicio:    servicioId,
+            costoFinal,
+            cobertura,
+        };
+    });
+};
 
 // ─── búsqueda ─────────────────────────────────────────────────────────────────
 
 const buscarTurnos = async ({ filtros = {}, paginacion = {}, orden = {}, pacienteId } = {}) => {
+    if (!pacienteId) throw new BadRequestError("El pacienteId es obligatorio para buscar turnos");
+
     filtros.estado = "DISPONIBLE";
     const { resultados, ...paginacionMeta } = await turnoRepo.buscar({ filtros, paginacion, orden });
 
-    // Sin pacienteId: devuelve turnos con precioBase como costo, sin cobertura
-    if (!pacienteId) {
-        const resultadosSinPaciente = resultados.map((turno) => {
-            const turnoObj   = turno.toObject ? turno.toObject() : { ...turno };
-            const precioBase = turnoObj.servicioId?.precioBase ?? 0;
-            return { ...turnoObj, costoFinal: precioBase, cobertura: "NO_CUBIERTO" };
-        });
-        return { ...paginacionMeta, resultados: resultadosSinPaciente };
-    }
-
-    // Buscar plan del paciente para calcular cobertura
     const paciente = await validarPacienteExiste(pacienteId);
+
     let plan = null;
     if (paciente.planId) {
         plan = await obraSocialService.getPlanById(paciente.planId);
     }
 
-    // Enriquecer cada turno con info de cobertura
-    const resultadosConCobertura = resultados.map((turno) => {
-        const turnoObj = turno.toObject ? turno.toObject() : { ...turno };
+    const resultadosFormateados = resultados.map((turno) => {
+        const turnoObj   = turno.toObject ? turno.toObject() : { ...turno };
         const precioBase = turnoObj.servicioId?.precioBase ?? 0;
 
         if (!plan) {
-            const { costoFinal, cobertura } = calcularCostoConCobertura(precioBase, null);
-            return { ...turnoObj, costoFinal, cobertura };
+            return {
+                profesional:  turnoObj.medicoId,
+                servicio:     turnoObj.servicioId,
+                fechaHora:    turnoObj.fechaHora,
+                sede:         turnoObj.sede,
+                costo:        precioBase,
+                cobertura:    "NO_CUBIERTO",
+            };
         }
 
         const coberturaPlan = plan.coberturas.find(
@@ -70,10 +95,19 @@ const buscarTurnos = async ({ filtros = {}, paginacion = {}, orden = {}, pacient
         );
         const porcentaje = coberturaPlan?.porcentajeCubierto ?? null;
         const { costoFinal, cobertura } = calcularCostoConCobertura(precioBase, porcentaje);
-        return { ...turnoObj, costoFinal, cobertura };
+
+        return {
+            _id:         turnoObj._id,
+            profesional: turnoObj.medicoId,
+            servicio:    turnoObj.servicioId,
+            fechaHora:   turnoObj.fechaHora,
+            sede:        turnoObj.sede,
+            costo:       costoFinal,
+            cobertura,
+        };
     });
 
-    return { ...paginacionMeta, resultados: resultadosConCobertura };
+    return { ...paginacionMeta, resultados: resultadosFormateados };
 };
 
 // ─── crear turno disponible ───────────────────────────────────────────────────
@@ -93,9 +127,9 @@ const crearTurnoDisponible = async (data) => {
 
     validarSlotDisponible(medicoId, fechaHora, disponibilidades, turnosExistentes);
     // Está bien usar esto aca? Es para validar si el servicio existe
-    await serviceServicio.getServicioById(servicioId);
+    const servicio = await serviceServicio.getServicioById(servicioId);
 
-    return turnoRepo.create({ medicoId, fechaHora, sede, servicioId, estado: "DISPONIBLE" });
+    return turnoRepo.create({ medicoId, fechaHora, sede, servicioId, estado: "DISPONIBLE", costo: servicio.precioBase });
 };
 
 // ─── reservar ────────────────────────────────────────────────────────────────
@@ -164,8 +198,11 @@ const cancelarTurnoMedico = async (turnoId, medicoId, motivo) => {
     if (!turno) throw new NotFoundError("Turno no encontrado");
     if (String(turno.medicoId) !== String(medicoId))
         throw new UnprocessableEntityError("El turno no pertenece a este médico");
-    if (!["DISPONIBLE", "RESERVADO", "CONFIRMADO"].includes(turno.estado))
-        throw new UnprocessableEntityError("El turno no puede cancelarse en su estado actual");
+    // Un turno DISPONIBLE no tiene paciente: no tiene sentido "cancelarlo", usar DELETE /turnos/:id
+    if (!["RESERVADO", "CONFIRMADO"].includes(turno.estado))
+        throw new UnprocessableEntityError(
+            "Solo se pueden cancelar turnos en estado RESERVADO o CONFIRMADO. Para eliminar un turno disponible usar DELETE /turnos/:id"
+        );
 
     _verificarAnticipoMinimo(turno.fechaHora);
 
@@ -208,12 +245,22 @@ const proponerCambioFecha = async (turnoId, nuevaFechaHora, propuestoPor) => {
     const turnosExistentes = await turnoRepo.getByMedico(turno.medicoId);
     validarSlotDisponible(turno.medicoId, nuevaFechaHora, disponibilidades, turnosExistentes, turnoId);
 
-    return turnoRepo.setPropuestaCambio(turnoId, {
+    const turnoActualizado = await turnoRepo.setPropuestaCambio(turnoId, {
         nuevaFechaHora: new Date(nuevaFechaHora),
-        propuestoPor,
+        propuestoPor: "MEDICO",
         estado: "PENDIENTE",
         creadaEn: new Date(),
     });
+
+    await notificacionService.crearNotificacion({
+        destinatario: turno.pacienteId,
+        remitente:    medicoId,
+        turnoId,
+        tipo:    TipoNotificacion.PROPUESTA_CAMBIO,
+        mensaje: `El médico propuso cambiar tu turno al ${new Date(nuevaFechaHora).toLocaleString("es-AR", { timeZone: "America/Argentina/Buenos_Aires" })}.`,
+    });
+
+    return turnoActualizado;
 };
 
 const responderPropuestaCambio = async (turnoId, aceptar) => {
@@ -231,18 +278,61 @@ const responderPropuestaCambio = async (turnoId, aceptar) => {
         await turnoRepo.update(turnoId, { "propuestaCambio.estado": "RECHAZADA" });
     }
 
-    return turnoRepo.getById(turnoId);
+    const turnoActualizado = await turnoRepo.getById(turnoId);
+    const tipo = aceptar ? TipoNotificacion.PROPUESTA_ACEPTADA : TipoNotificacion.PROPUESTA_RECHAZADA;
+    const textoRespuesta = aceptar ? "aceptó" : "rechazó";
+
+    await notificacionService.crearNotificacion({
+        destinatario: turno.medicoId,
+        remitente:    turno.pacienteId,
+        turnoId,
+        tipo,
+        mensaje: `El paciente ${textoRespuesta} el cambio de fecha propuesto.`,
+    });
+
+    return turnoActualizado;
+};
+
+const cambiarTurno = async (turnoId, pacienteId, nuevoTurnoId, motivo) => {
+    if (!motivo) throw new BadRequestError("El motivo es obligatorio");
+    if (!nuevoTurnoId) throw new BadRequestError("El nuevoTurnoId es obligatorio");
+
+    const turnoActual = await turnoRepo.getById(turnoId);
+    if (!turnoActual) throw new NotFoundError("Turno no encontrado");
+    if (String(turnoActual.pacienteId) !== String(pacienteId))
+        throw new UnprocessableEntityError("El turno no pertenece a este paciente");
+    if (!["RESERVADO", "CONFIRMADO"].includes(turnoActual.estado))
+        throw new UnprocessableEntityError("El turno no puede cambiarse en su estado actual");
+
+    _verificarAnticipoMinimo(turnoActual.fechaHora);
+
+    const nuevoTurno = await turnoRepo.getById(nuevoTurnoId);
+    if (!nuevoTurno) throw new NotFoundError("El nuevo turno no fue encontrado");
+    if (nuevoTurno.estado !== "DISPONIBLE")
+        throw new ConflictError("El nuevo turno no está disponible");
+    if (String(nuevoTurno.medicoId) !== String(turnoActual.medicoId))
+        throw new UnprocessableEntityError("El nuevo turno debe ser del mismo médico");
+
+    await turnoRepo.updateEstado(turnoId, "CANCELADO", motivo, "PACIENTE");
+    await turnoRepo.update(nuevoTurnoId, {
+        pacienteId,
+        estado: "RESERVADO",
+        costo: turnoActual.costo,
+        $push: { historialEstados: { estado: "RESERVADO", fecha: new Date() } },
+    });
+
+    return turnoRepo.getById(nuevoTurnoId);
 };
 
 // ─── Auxiliares para notificaciones Recordatorio  ────────────────
 const _getTurnosReservadosEntreFechas = async (filtro, desde, hasta) => {
     return turnoRepo.buscar({
-      filtros: {
-        ...filtro,
-        estado: "RESERVADO",
-        fechaHoraDesde: desde,
-        fechaHoraHasta: hasta,
-      }  
+        filtros: {
+            ...filtro,
+            estado: "RESERVADO",
+            fechaHoraDesde: desde,
+            fechaHoraHasta: hasta,
+        }
     });
 }
 
@@ -270,6 +360,6 @@ module.exports = {
     getTurnos, getTurnoById, getTurnosByMedico, getHistorialPaciente,
     buscarTurnos, crearTurnoDisponible, reservarTurno,
     cancelarTurnoPaciente, cancelarTurnoMedico,
-    marcarRealizado, proponerCambioFecha, responderPropuestaCambio,
+    marcarRealizado, proponerCambioFecha, responderPropuestaCambio, cambiarTurno,
     getTurnosReservadosManianaByMedico, getTurnosReservadosManianaByPaciente,
 };

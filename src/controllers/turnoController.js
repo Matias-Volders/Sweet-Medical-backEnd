@@ -27,10 +27,11 @@ const getHistorialPaciente = async (req, res, next) => {
 const buscarTurnos = async (req, res, next) => {
     try {
         const { medicoId, servicioId, sede, fechaDesde, fechaHasta,
+            tipoServicio, nombreServicio,
             page, limit, ordenCampo, ordenDireccion, pacienteId } = req.query;
 
         const resultado = await service.buscarTurnos({
-            filtros:    { medicoId, servicioId, sede, fechaDesde, fechaHasta },
+            filtros:    { medicoId, servicioId, sede, fechaDesde, fechaHasta, tipoServicio, nombreServicio },
             paginacion: { page, limit },
             orden:      { campo: ordenCampo, direccion: ordenDireccion },
             pacienteId,
@@ -88,10 +89,16 @@ const responderPropuestaCambio = async (req, res, next) => {
     } catch (e) { next(e); }
 };
 
+const cambiarTurno = async (req, res, next) => {
+    try {
+        const { pacienteId, nuevoTurnoId, motivo } = req.body;
+        res.json(await service.cambiarTurno(req.params.id, pacienteId, nuevoTurnoId, motivo));
+    } catch (e) { next(e); }
+};
+
 module.exports = {
     getTurnos, getTurnoById, getTurnosByMedico, getHistorialPaciente,
     buscarTurnos, crearTurnoDisponible, reservarTurno,
     cancelarTurnoPaciente, cancelarTurnoMedico,
-    marcarRealizado, proponerCambioFecha, responderPropuestaCambio,
+    marcarRealizado, proponerCambioFecha, responderPropuestaCambio, cambiarTurno,
 };
-

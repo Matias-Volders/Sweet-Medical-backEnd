@@ -14,6 +14,7 @@ router.patch("/:id/cancelar-medico", controller.cancelarTurnoMedico);
 router.patch("/:id/realizado", controller.marcarRealizado);
 router.patch("/:id/propuesta-cambio", controller.proponerCambioFecha);
 router.patch("/:id/responder-cambio", controller.responderPropuestaCambio);
+router.patch("/:id/cambiar", controller.cambiarTurno);
 
 module.exports = router;
 
@@ -88,6 +89,19 @@ module.exports = router;
  *     summary: Buscar un turno
  *     tags: [Turnos]
  *     parameters:
+ *       - in: query
+ *         name: tipoServicio
+ *         required: false
+ *         schema:
+ *           type: string
+ *           enum: [ESPECIALIDAD, PRACTICA]
+ *         description: Filtra por tipo de servicio
+ *       - in: query
+ *         name: nombreServicio
+ *         required: false
+ *         schema:
+ *           type: string
+ *         description: Filtra por nombre de especialidad o práctica (búsqueda parcial)
  *       - in: query
  *         name: medicoId
  *         required: false
@@ -389,4 +403,48 @@ module.exports = router;
  *         description: Turno no encontrado
  *       '422':
  *         description: No hay propuesta de cambio pendiente
+ */
+
+/**
+ * @swagger
+ * /turnos/{id}/cambiar:
+ *   patch:
+ *     summary: Cambiar turno actual por otro slot disponible del mismo médico
+ *     tags: [Turnos]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: ID del turno actual a cancelar
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - pacienteId
+ *               - nuevoTurnoId
+ *               - motivo
+ *             properties:
+ *               pacienteId:
+ *                 type: string
+ *               nuevoTurnoId:
+ *                 type: string
+ *                 description: ID del turno disponible al que se quiere cambiar
+ *               motivo:
+ *                 type: string
+ *     responses:
+ *       '200':
+ *         description: Turno cambiado exitosamente
+ *       '400':
+ *         description: Faltan campos obligatorios
+ *       '404':
+ *         description: Turno no encontrado
+ *       '409':
+ *         description: El nuevo turno no está disponible
+ *       '422':
+ *         description: Validación fallida (anticipación, médico distinto, estado inválido)
  */
