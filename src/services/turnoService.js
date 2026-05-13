@@ -8,6 +8,8 @@ const { validarObjectId } = require("../utils/mongoUtils");
 const serviceServicio = require("../services/servicioService");
 const { notificarTurnoReservado, notificarTurnoCanceladoPaciente, notificarTurnoCanceladoMedico, notificarTurnoAceptado } = require("./notificacionServices");
 const { obtenerRangoManiana } = require("../utils/dateUtils");
+const notificacionService = require("../services/notificacionServices");
+const Notificacion = require("../models/Notificacion");
 
 // ─── helpers ─────────────────────────────────────────────────────────────────
 
@@ -254,9 +256,9 @@ const proponerCambioFecha = async (turnoId, nuevaFechaHora, propuestoPor) => {
 
     await notificacionService.crearNotificacion({
         destinatario: turno.pacienteId,
-        remitente:    medicoId,
+        remitente:    turno.medicoId,
         turnoId,
-        tipo:    TipoNotificacion.PROPUESTA_CAMBIO,
+        tipo:    Notificacion.TipoNotificacion.PROPUESTA_CAMBIO,
         mensaje: `El médico propuso cambiar tu turno al ${new Date(nuevaFechaHora).toLocaleString("es-AR", { timeZone: "America/Argentina/Buenos_Aires" })}.`,
     });
 
@@ -279,7 +281,7 @@ const responderPropuestaCambio = async (turnoId, aceptar) => {
     }
 
     const turnoActualizado = await turnoRepo.getById(turnoId);
-    const tipo = aceptar ? TipoNotificacion.PROPUESTA_ACEPTADA : TipoNotificacion.PROPUESTA_RECHAZADA;
+    const tipo = aceptar ? Notificacion.TipoNotificacion.PROPUESTA_ACEPTADA : Notificacion.TipoNotificacion.PROPUESTA_RECHAZADA;
     const textoRespuesta = aceptar ? "aceptó" : "rechazó";
 
     await notificacionService.crearNotificacion({

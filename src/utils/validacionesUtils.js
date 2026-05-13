@@ -34,8 +34,8 @@ const validarMedicoExiste = async (medicoId) => {
 const validarUsuarioExiste = async (usuarioId) => {
     validarObjectId(usuarioId, "El usuarioId");
 
-    const medico = await medicoRepo.getById(usuarioId);
     const paciente = await pacienteRepo.getById(usuarioId);
+    const medico = await medicoRepo.getById(usuarioId);
     
     if(!medico && !paciente){
         throw new NotFoundError("Usuario no encontrado");
