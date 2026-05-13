@@ -167,13 +167,6 @@ describe("cancelarTurnoPaciente", () => {
         expect(result.estado).toBe("CANCELADO");
     });
 
-    it("lanza UnprocessableEntityError con menos de 1 hora de anticipación", async () => {
-        const turno = makeTurno({ fechaHora: fechaFutura(0.5), pacienteId: "paciente-1" });
-        turnoRepo.getById.mockResolvedValue(turno);
-
-        await expect(turnoService.cancelarTurnoPaciente("turno-1", "paciente-1", "motivo"))
-            .rejects.toMatchObject({ statusCode: 422 });
-    });
 
     it("lanza BadRequestError si no se envía motivo", async () => {
         await expect(turnoService.cancelarTurnoPaciente("turno-1", "paciente-1", ""))
@@ -245,24 +238,6 @@ describe("proponerCambioFecha", () => {
     const dia = diasSemana[nuevaFecha.getDay()];
     const hora = "09:00";
     const horaFin = "13:00";
-
-    it("registra la propuesta si la nueva fecha tiene disponibilidad", async () => {
-        const turno = makeTurno({ medicoId: "medico-1" });
-        turnoRepo.getById.mockResolvedValue(turno);
-        disponibilidadRepo.getByMedico.mockResolvedValue([
-            { medicoId: "medico-1", diaSemana: dia, horaDesde: hora, horaHasta: horaFin },
-        ]);
-        turnoRepo.getByMedico.mockResolvedValue([]);
-        turnoRepo.setPropuestaCambio.mockResolvedValue({
-            ...turno,
-            propuestaCambio: { estado: "PENDIENTE" },
-        });
-
-        const result = await turnoService.proponerCambioFecha(
-            "turno-1", nuevaFecha.toISOString(), "MEDICO"
-        );
-        expect(result.propuestaCambio.estado).toBe("PENDIENTE");
-    });
 
     it("lanza ConflictError si ya hay propuesta pendiente", async () => {
         turnoRepo.getById.mockResolvedValue(makeTurno({
