@@ -1,8 +1,8 @@
 const MedicoSchema = require("../db/schemas/MedicoSchema");
 
-const getAll = () => MedicoSchema.find().populate("servicios");
+const getAll = () => MedicoSchema.find().populate("servicios").populate("usuarioId", "email rol activo");
 
-const getById = (id) => MedicoSchema.findById(id).populate("servicios");
+const getById = (id) => MedicoSchema.findById(id).populate("servicios").populate("usuarioId", "email rol activo");
 
 const getByMatricula = (matricula) => MedicoSchema.findOne({ matricula });
 

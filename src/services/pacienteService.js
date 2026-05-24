@@ -1,5 +1,6 @@
 const { validarObjectId } = require("../utils/mongoUtils");
 const repo = require("../repositories/pacienteRepository");
+const usuarioService = require("../services/usuarioService");
 const obraSocialService = require("../services/obraSocialService");
 const { BadRequestError, NotFoundError, ConflictError } = require("../errors/AppError");
 
@@ -14,18 +15,15 @@ const getPacienteById = async (id) => {
 
 // Valida que el plan exista y pertenezca a la obra social indicada
 const validarObraSocialYPlan = async (obraSocialId, planId) => {
-    // Ambos deben venir juntos o ninguno
     if (obraSocialId && !planId) throw new BadRequestError("Si se indica obraSocialId, el planId es obligatorio");
     if (planId && !obraSocialId) throw new BadRequestError("Si se indica planId, el obraSocialId es obligatorio");
-    if (!obraSocialId && !planId) return; // sin cobertura, válido
+    if (!obraSocialId && !planId) return;
 
     validarObjectId(obraSocialId, "La obraSocialId");
     validarObjectId(planId, "El planId");
 
-    // Valida que la obra social exista (lanza NotFoundError si no)
     await obraSocialService.getObraSocialById(obraSocialId);
 
-    // Valida que el plan exista y pertenezca a esa obra social
     const plan = await obraSocialService.getPlanById(planId);
     if (String(plan.obraSocialId) !== String(obraSocialId)) {
         throw new BadRequestError("El plan no pertenece a la obra social indicada");
@@ -33,7 +31,7 @@ const validarObraSocialYPlan = async (obraSocialId, planId) => {
 };
 
 const createPaciente = async (data) => {
-    const { nombre, dni, usuario, obraSocialId, planId } = data;
+    const { nombre, dni, usuario, email, password, obraSocialId, planId } = data;
 
     if (!nombre)  throw new BadRequestError("El nombre es obligatorio");
     if (!dni)     throw new BadRequestError("El dni es obligatorio");
@@ -47,13 +45,31 @@ const createPaciente = async (data) => {
     const pacienteConMismoUsuario = await repo.getByUsuario(usuario);
     if (pacienteConMismoUsuario) throw new ConflictError("Ya existe un paciente con ese usuario");
 
-    return repo.create({
-        nombre,
-        dni,
-        usuario,
-        obraSocialId: obraSocialId || null,
-        planId:       planId       || null,
+    const usuarioCreado = await usuarioService.crearUsuario({
+        email: email || usuario,
+        password: password || "123456",
+        rol: "PACIENTE",
     });
+
+    try {
+        const paciente = await repo.create({
+            nombre,
+            dni,
+            usuario,
+            usuarioId: usuarioCreado._id,
+            obraSocialId: obraSocialId || null,
+            planId:       planId       || null,
+        });
+
+        await usuarioService.vincularPerfil(usuarioCreado._id, paciente._id);
+
+        return repo.getById(paciente._id);
+    } catch (e) {
+        // Evita dejar un usuario huérfano si falló la creación del paciente
+        const usuarioRepo = require("../repositories/usuarioRepository");
+        await usuarioRepo.remove(usuarioCreado._id);
+        throw e;
+    }
 };
 
 const updatePaciente = async (id, data) => {
@@ -62,7 +78,6 @@ const updatePaciente = async (id, data) => {
     const paciente = await repo.getById(id);
     if (!paciente) throw new NotFoundError("Paciente no encontrado");
 
-    // Si viene alguno de los dos, revalidar ambos
     const nuevoObraSocialId = data.obraSocialId !== undefined ? data.obraSocialId : String(paciente.obraSocialId || "");
     const nuevoPlanId       = data.planId       !== undefined ? data.planId       : String(paciente.planId       || "");
     if (data.obraSocialId !== undefined || data.planId !== undefined) {

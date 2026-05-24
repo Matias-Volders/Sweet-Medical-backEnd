@@ -6,7 +6,7 @@ router.get("/", controller.getTurnos);
 router.get("/buscar", controller.buscarTurnos);
 router.get("/medico/:medicoId", controller.getTurnosByMedico);
 router.get("/paciente/:pacienteId/historial", controller.getHistorialPaciente);
-router.get("/medico/:pacienteId/historial", controller.getHistorialPaciente);
+router.get("/medico/:medicoId/paciente/:pacienteId/historial", controller.getHistorialPacientePorMedico);
 router.get("/:id", controller.getTurnoById);
 router.post("/", controller.crearTurnoDisponible);
 router.patch("/:id/reservar", controller.reservarTurno);

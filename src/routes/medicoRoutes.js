@@ -2,8 +2,10 @@ const express    = require("express");
 const router     = express.Router();
 const controller = require("../controllers/medicoController");
 const disponibilidadController = require("../controllers/disponibilidadController");
+const turnoController = require("../controllers/turnoController");
 
 router.get("/",                          controller.getMedicos);
+router.get("/:medicoId/pacientes/:pacienteId/historial", turnoController.getHistorialPacientePorMedico);
 router.get("/:id",                       controller.getMedicoById);
 router.get(`/:id/disponibilidad`,        disponibilidadController.getDisponibilidadByMedico);
 router.post("/",                         controller.createMedico);

@@ -1,4 +1,5 @@
 const medicoRepo = require("../repositories/medicoRepository");
+const usuarioService = require("../services/usuarioService");
 const { BadRequestError, NotFoundError, ConflictError } = require("../errors/AppError");
 
 const getMedicos = () => medicoRepo.getAll();
@@ -10,7 +11,7 @@ const getMedicoById = async (id) => {
 };
 
 const createMedico = async (data) => {
-    const { nombre, matricula, usuario, sedes } = data;
+    const { nombre, matricula, usuario, email, password, sedes, servicios } = data;
 
     if (!nombre)    throw new BadRequestError("El nombre es obligatorio");
     if (!matricula) throw new BadRequestError("La matrícula es obligatoria");
@@ -22,20 +23,42 @@ const createMedico = async (data) => {
     const usuarioExiste = await medicoRepo.getByUsuario(usuario);
     if (usuarioExiste) throw new ConflictError("Ya existe un médico con ese usuario");
 
-    return medicoRepo.create({ nombre, matricula, usuario, sedes: sedes || [] });
+    const usuarioCreado = await usuarioService.crearUsuario({
+        email: email || usuario,
+        password: password || "123456",
+        rol: "MEDICO",
+    });
+
+    try {
+        const medico = await medicoRepo.create({
+            nombre,
+            matricula,
+            usuario,
+            usuarioId: usuarioCreado._id,
+            sedes: sedes || [],
+            servicios: servicios || [],
+        });
+
+        await usuarioService.vincularPerfil(usuarioCreado._id, medico._id);
+
+        return medicoRepo.getById(medico._id);
+    } catch (e) {
+        // Evita dejar un usuario huérfano si falló la creación del médico
+        const usuarioRepo = require("../repositories/usuarioRepository");
+        await usuarioRepo.remove(usuarioCreado._id);
+        throw e;
+    }
 };
 
 const updateMedico = async (id, data) => {
     const medico = await medicoRepo.getById(id);
     if (!medico) throw new NotFoundError("Médico no encontrado");
 
-    // Si cambia la matrícula, verificar que no exista en otro médico
     if (data.matricula && data.matricula !== medico.matricula) {
         const matriculaExiste = await medicoRepo.getByMatricula(data.matricula);
         if (matriculaExiste) throw new ConflictError("Ya existe un médico con esa matrícula");
     }
 
-    // Si cambia el usuario, verificar que no exista en otro médico
     if (data.usuario && data.usuario !== medico.usuario) {
         const usuarioExiste = await medicoRepo.getByUsuario(data.usuario);
         if (usuarioExiste) throw new ConflictError("Ya existe un médico con ese usuario");

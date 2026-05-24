@@ -4,9 +4,9 @@ const controller = require("../controllers/notificacionController");
 
 router.get("/usuario/:usuarioId/leidas", controller.getLeidas);
 router.get("/usuario/:usuarioId/no-leidas", controller.getNoLeidas);
-router.patch("/:usuarioId/leida", controller.marcarComoLeida);
+router.patch("/:notificacionId/leida", controller.marcarComoLeida);
 
-// endpoint para testear 
+// endpoint para testear
 router.post("/usuario/:usuarioId/recordatorios", controller.generarRecordatoriosManiana);
 
 

@@ -33,9 +33,16 @@ const getTurnoById = async (id) => {
 
 const getTurnosByMedico = (medicoId) => turnoRepo.getByMedico(medicoId);
 
-const getHistorialPaciente = async (pacienteId) => {
+const getHistorialPaciente = async (pacienteId, medicoId = null) => {
     const paciente = await validarPacienteExiste(pacienteId);
-    const turnos   = await turnoRepo.getByPaciente(pacienteId);
+
+    if (medicoId) {
+        await validarMedicoExiste(medicoId);
+    }
+
+    const turnos = medicoId
+        ? await turnoRepo.getByPacienteAndMedico(pacienteId, medicoId)
+        : await turnoRepo.getByPaciente(pacienteId);
 
     if (!paciente.planId) return turnos;
 
@@ -83,6 +90,7 @@ const buscarTurnos = async ({ filtros = {}, paginacion = {}, orden = {}, pacient
 
         if (!plan) {
             return {
+                _id:          turnoObj._id,
                 profesional:  turnoObj.medicoId,
                 servicio:     turnoObj.servicioId,
                 fechaHora:    turnoObj.fechaHora,
