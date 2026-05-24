@@ -22,17 +22,17 @@ const getNoLeidasByUserId = async (userId) => {
 
 const marcarComoLeida = async (notificationId) => {
     await validarNotificacionExiste(notificationId);
-    
+
     return repo.marcarComoLeida(notificationId);
 };
 
 const crearNotificacion = async ({
-    destinatario,
-    remitente,
-    mensaje,
-    tipo,
-    turnoId = null,
-}) => {
+                                     destinatario,
+                                     remitente = null,
+                                     mensaje,
+                                     tipo,
+                                     turnoId = null,
+                                 }) => {
     return repo.create({
         destinatario,
         remitente,
@@ -44,39 +44,47 @@ const crearNotificacion = async ({
     });
 };
 
+const _getUsuarioIdPaciente = async (pacienteId) => {
+    const paciente = await pacienteRepo.getById(pacienteId);
+    return paciente?.usuarioId?._id || paciente?.usuarioId || pacienteId;
+};
+
+const _getUsuarioIdMedico = async (medicoId) => {
+    const medico = await medicoRepo.getById(medicoId);
+    return medico?.usuarioId?._id || medico?.usuarioId || medicoId;
+};
+
 const notificarTurnoReservado = async (turno) => {
     const paciente = await pacienteRepo.getById(turno.pacienteId);
     const servicio = await servicioRepo.getById(turno.servicioId);
 
     return crearNotificacion({
-        destinatario: turno.medicoId,
-        remitente: turno.pacienteId,
+        destinatario: await _getUsuarioIdMedico(turno.medicoId),
+        remitente: await _getUsuarioIdPaciente(turno.pacienteId),
         mensaje: `${paciente.nombre} reservó un turno de ${servicio.nombre}. para el día ${formatearFechaHora(turno.fechaHora)}`,
         tipo: TipoNotificacion.TURNO_RESERVADO,
         turnoId: turno._id,
     });
 };
 
-const notificarTurnoCanceladoMedico = async ({turno, motivo = null,}) => {
-
+const notificarTurnoCanceladoMedico = async ({ turno, motivo = null }) => {
     const medico = await medicoRepo.getById(turno.medicoId);
 
     return crearNotificacion({
-        destinatario: turno.pacienteId,
-        remitente: turno.medicoId,
+        destinatario: await _getUsuarioIdPaciente(turno.pacienteId),
+        remitente: await _getUsuarioIdMedico(turno.medicoId),
         mensaje: `${medico.nombre} canceló el turno del ${formatearFechaHora(turno.fechaHora)}. Motivo: ${motivo}.`,
         tipo: TipoNotificacion.TURNO_CANCELADO,
         turnoId: turno._id,
     });
 };
 
-const notificarTurnoCanceladoPaciente = async ({ turno, motivo = null,}) => {
-
+const notificarTurnoCanceladoPaciente = async ({ turno, motivo = null }) => {
     const paciente = await pacienteRepo.getById(turno.pacienteId);
 
     return crearNotificacion({
-        destinatario: turno.medicoId,
-        remitente: turno.pacienteId,
+        destinatario: await _getUsuarioIdMedico(turno.medicoId),
+        remitente: await _getUsuarioIdPaciente(turno.pacienteId),
         mensaje: `${paciente.nombre} canceló el turno del ${formatearFechaHora(turno.fechaHora)}. Motivo: ${motivo}.`,
         tipo: TipoNotificacion.TURNO_CANCELADO,
         turnoId: turno._id,
@@ -87,8 +95,8 @@ const notificarTurnoAceptado = async (turno) => {
     const medico = await medicoRepo.getById(turno.medicoId);
 
     return crearNotificacion({
-        destinatario: turno.pacienteId,
-        remitente: turno.medicoId,
+        destinatario: await _getUsuarioIdPaciente(turno.pacienteId),
+        remitente: await _getUsuarioIdMedico(turno.medicoId),
         mensaje: `${medico.nombre} aceptó el turno del ${formatearFechaHora(turno.fechaHora)}.`,
         tipo: TipoNotificacion.TURNO_ACEPTADO,
         turnoId: turno._id,
@@ -96,20 +104,17 @@ const notificarTurnoAceptado = async (turno) => {
 };
 
 const notificarRecordatorioTurno = async (turno, destinatarioId) => {
-        return crearNotificacion({
+    return crearNotificacion({
         destinatario: destinatarioId,
         turnoId: turno._id,
         tipo: TipoNotificacion.RECORDATORIO,
         mensaje: `Recordatorio: tiene un turno el ${formatearFechaHora(turno.fechaHora)}`,
-        });
-
+    });
 };
 
-// Dado un usuario debe llamar a notificarRecordatorioTurno por cada turno que tenga mañana ese usuario
+// Dado un usuario, genera recordatorios por cada turno reservado que tenga mañana.
 const generarRecordatoriosManiana = async (usuarioId) => {
-    await validarUsuarioExiste(usuarioId);
-
-    const medico = await medicoRepo.getById(usuarioId);
+    const usuario = await validarUsuarioExiste(usuarioId);
 
     const { desde, hasta } = obtenerRangoManiana();
 
@@ -119,15 +124,13 @@ const generarRecordatoriosManiana = async (usuarioId) => {
         fechaHoraHasta: hasta,
     };
 
-    if (medico) {
-        filtros.medicoId = usuarioId;
+    if (usuario.rol === "MEDICO") {
+        filtros.medicoId = usuario.perfilId;
     } else {
-        filtros.pacienteId = usuarioId;
+        filtros.pacienteId = usuario.perfilId;
     }
 
-    const { resultados } = await turnoRepo.buscar({
-        filtros,
-    });
+    const { resultados } = await turnoRepo.buscar({ filtros });
 
     for (const turno of resultados) {
         await notificarRecordatorioTurno(turno, usuarioId);

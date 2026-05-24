@@ -15,13 +15,12 @@ const getNoLeidas = async (req, res, next) => {
 };
 
 const marcarComoLeida = async (req, res, next) => {
-    try{
-        res.status(200).json(await service.marcarComoLeida(req.params.usuarioId));
-    }catch (e) {next(e); }
-
+    try {
+        res.status(200).json(await service.marcarComoLeida(req.params.notificacionId));
+    } catch (e) { next(e); }
 };
 
-// Controller para testear 
+// Controller para testear
 const generarRecordatoriosManiana = async (req, res, next) => {
     try {
         const result = await service.generarRecordatoriosManiana(

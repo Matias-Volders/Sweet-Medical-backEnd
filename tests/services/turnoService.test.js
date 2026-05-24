@@ -5,12 +5,14 @@ jest.mock("../../src/repositories/disponibilidadRepository");
 jest.mock("../../src/utils/validacionesUtils");
 jest.mock("../../src/utils/mongoUtils");
 jest.mock("../../src/services/servicioService");
+jest.mock("../../src/services/obraSocialService");
 
 const turnoRepo          = require("../../src/repositories/turnoRepository");
 const disponibilidadRepo = require("../../src/repositories/disponibilidadRepository");
 const validacionesUtils  = require("../../src/utils/validacionesUtils");
 const mongoUtils         = require("../../src/utils/mongoUtils");
 const servicioService    = require("../../src/services/servicioService");
+const obraSocialService = require("../../src/services/obraSocialService");
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 const fechaFutura = (diasExtra = 7, hora = 10, minutos = 0) => {
@@ -42,6 +44,7 @@ beforeEach(() => {
     // validarObjectId es síncrono — no lanza nada por defecto
     mongoUtils.validarObjectId.mockReturnValue(undefined);
     servicioService.getServicioById.mockResolvedValue({ _id: "servicio-1", precioBase: 1000, activo: true });
+    obraSocialService.getPlanById.mockResolvedValue({ _id: "plan-1", coberturas: [] });
 });
 
 // ─── getTurnoById ─────────────────────────────────────────────────────────────
@@ -246,5 +249,128 @@ describe("proponerCambioFecha", () => {
 
         await expect(turnoService.proponerCambioFecha("turno-1", nuevaFecha.toISOString(), "MEDICO"))
             .rejects.toMatchObject({ statusCode: 409 });
+    });
+});
+
+// ─── getHistorialPaciente ────────────────────────────────────────────────────
+describe("getHistorialPaciente", () => {
+    it("consulta el historial general de un paciente", async () => {
+        const turnos = [makeTurno({ _id: "turno-1" })];
+
+        validacionesUtils.validarPacienteExiste.mockResolvedValue({
+            _id: "paciente-1",
+            planId: null,
+        });
+        turnoRepo.getByPaciente.mockResolvedValue(turnos);
+
+        const result = await turnoService.getHistorialPaciente("paciente-1");
+
+        expect(validacionesUtils.validarPacienteExiste).toHaveBeenCalledWith("paciente-1");
+        expect(turnoRepo.getByPaciente).toHaveBeenCalledWith("paciente-1");
+        expect(result).toEqual(turnos);
+    });
+
+    it("consulta el historial de un paciente filtrado por un médico", async () => {
+        const turnos = [makeTurno({ _id: "turno-1", medicoId: "medico-1" })];
+
+        validacionesUtils.validarPacienteExiste.mockResolvedValue({
+            _id: "paciente-1",
+            planId: null,
+        });
+        validacionesUtils.validarMedicoExiste.mockResolvedValue({
+            _id: "medico-1",
+        });
+        turnoRepo.getByPacienteAndMedico.mockResolvedValue(turnos);
+
+        const result = await turnoService.getHistorialPaciente("paciente-1", "medico-1");
+
+        expect(validacionesUtils.validarPacienteExiste).toHaveBeenCalledWith("paciente-1");
+        expect(validacionesUtils.validarMedicoExiste).toHaveBeenCalledWith("medico-1");
+        expect(turnoRepo.getByPacienteAndMedico).toHaveBeenCalledWith("paciente-1", "medico-1");
+        expect(result).toEqual(turnos);
+    });
+});
+
+// ─── buscarTurnos ─────────────────────────────────────────────────────────────
+describe("buscarTurnos", () => {
+    it("busca turnos disponibles con filtros, paginación, orden y cálculo de cobertura", async () => {
+        const turnoDisponible = {
+            _id: "turno-1",
+            medicoId: { _id: "medico-1", nombre: "Dra. López" },
+            servicioId: {
+                _id: "servicio-1",
+                nombre: "Cardiología",
+                tipo: "ESPECIALIDAD",
+                precioBase: 10000,
+            },
+            fechaHora: fechaFutura(5),
+            sede: "Sede Centro",
+            toObject() {
+                return {
+                    _id: this._id,
+                    medicoId: this.medicoId,
+                    servicioId: this.servicioId,
+                    fechaHora: this.fechaHora,
+                    sede: this.sede,
+                };
+            },
+        };
+
+        validacionesUtils.validarPacienteExiste.mockResolvedValue({
+            _id: "paciente-1",
+            planId: "plan-1",
+        });
+
+        obraSocialService.getPlanById.mockResolvedValue({
+            _id: "plan-1",
+            coberturas: [
+                { servicioId: "servicio-1", porcentajeCubierto: 80 },
+            ],
+        });
+
+        turnoRepo.buscar.mockResolvedValue({
+            resultados: [turnoDisponible],
+            total: 1,
+            page: 1,
+            totalPages: 1,
+            limit: 10,
+        });
+
+        const result = await turnoService.buscarTurnos({
+            pacienteId: "paciente-1",
+            filtros: {
+                medicoId: "medico-1",
+                nombreServicio: "cardio",
+                sede: "centro",
+                fechaDesde: "2026-06-01",
+                fechaHasta: "2026-06-30",
+            },
+            paginacion: { page: 1, limit: 10 },
+            orden: { campo: "fechaHora", direccion: "asc" },
+        });
+
+        expect(turnoRepo.buscar).toHaveBeenCalledWith({
+            filtros: expect.objectContaining({
+                medicoId: "medico-1",
+                nombreServicio: "cardio",
+                sede: "centro",
+                fechaDesde: "2026-06-01",
+                fechaHasta: "2026-06-30",
+                estado: "DISPONIBLE",
+            }),
+            paginacion: { page: 1, limit: 10 },
+            orden: { campo: "fechaHora", direccion: "asc" },
+        });
+
+        expect(result.resultados[0]).toMatchObject({
+            _id: "turno-1",
+            costo: 2000,
+            cobertura: "PARCIALMENTE_CUBIERTO",
+        });
+    });
+
+    it("lanza BadRequestError si no se envía pacienteId", async () => {
+        await expect(turnoService.buscarTurnos({ filtros: {} }))
+            .rejects.toMatchObject({ statusCode: 400 });
     });
 });
