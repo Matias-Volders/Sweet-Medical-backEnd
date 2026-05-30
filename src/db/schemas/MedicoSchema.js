@@ -10,6 +10,7 @@ const medicoSchema = new mongoose.Schema({
 }, {
     timestamps: true,
     versionKey: false,
+    toJSON: { virtuals: true },
 });
 
 module.exports = mongoose.model("Medico", medicoSchema);
