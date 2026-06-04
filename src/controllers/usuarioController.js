@@ -26,7 +26,8 @@ const crearUsuario = async (req, res, next) => {
 
 const login = async (req, res, next) => {
     try {
-        res.json(await service.login(req.body));
+        const { email, password } = req.body;
+        res.json(await service.login(email, password));
     } catch (e) {
         next(e);
     }

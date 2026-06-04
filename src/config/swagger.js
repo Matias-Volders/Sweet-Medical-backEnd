@@ -9,7 +9,7 @@ const options = {
             description: "API REST para gestión de turnos médicos con persistencia MongoDB",
         },
         servers: [
-            { url: "http://localhost:3000", description: "Servidor local" },
+            { url: "http://localhost:8080", description: "Servidor local" },
         ],
     },
     apis: ["./src/routes/*.js"],

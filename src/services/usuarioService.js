@@ -1,9 +1,28 @@
 const usuarioRepo = require("../repositories/usuarioRepository");
-const pacienteRepo = require("../repositories/pacienteRepository");
-const medicoRepo = require("../repositories/medicoRepository");
-const { BadRequestError, NotFoundError, ConflictError } = require("../errors/AppError");
-const { validarObjectId } = require("../utils/mongoUtils");
-const { RolUsuario } = require("../models/Usuario");
+const jwt = require('jsonwebtoken');
+const bcrypt = require('bcryptjs')
+const { UnauthorizedError, BadRequestError, NotFoundError, ConflictError } = require('../errors/AppError');
+const { validarObjectId} = require("../utils/mongoUtils");
+const {RolUsuario} = require("../models/Usuario");
+
+const login = async (email, password) => {
+    if (!email) throw new BadRequestError("El email es obligatorio");
+    if (!password) throw new BadRequestError("La password es obligatoria");
+
+    const usuario = await usuarioRepo.getByEmail(email);
+    if (!usuario) throw new UnauthorizedError("Credenciales inválidas");
+
+    const esValida = await bcrypt.compare(password, usuario.password);
+    if (!esValida) throw new UnauthorizedError("Credenciales inválidas");
+
+    const token = jwt.sign(
+        { sub: usuario.id, email: usuario.email, rol: usuario.rol },
+        process.env.JWT_SECRET
+    );
+
+    return { token, usuario: { id: usuario.id, email: usuario.email, rol: usuario.rol } };
+
+};
 
 const getUsuarios = () => usuarioRepo.getAll();
 
@@ -27,9 +46,11 @@ const crearUsuario = async ({ email, password, rol, perfilId = null }) => {
     const existente = await usuarioRepo.getByEmail(email);
     if (existente) throw new ConflictError("Ya existe un usuario con ese email");
 
+    const passwordHash = await bcrypt.hash(password, 10);
+
     return usuarioRepo.create({
         email,
-        password,
+        password: passwordHash,
         rol,
         perfilId,
         activo: true,
@@ -41,36 +62,6 @@ const vincularPerfil = async (usuarioId, perfilId) => {
     validarObjectId(perfilId, "El perfilId");
 
     return usuarioRepo.update(usuarioId, { perfilId });
-};
-
-const login = async ({ email, password }) => {
-    if (!email) throw new BadRequestError("El email es obligatorio");
-    if (!password) throw new BadRequestError("La password es obligatoria");
-
-    const usuario = await usuarioRepo.getByEmail(email);
-    if (!usuario || usuario.password !== password || usuario.activo === false) {
-        throw new BadRequestError("Credenciales inválidas");
-    }
-
-    let perfil = null;
-
-    if (usuario.rol === RolUsuario.PACIENTE && usuario.perfilId) {
-        perfil = await pacienteRepo.getById(usuario.perfilId);
-    }
-
-    if (usuario.rol === RolUsuario.MEDICO && usuario.perfilId) {
-        perfil = await medicoRepo.getById(usuario.perfilId);
-    }
-
-    return {
-        usuario: {
-            id: usuario._id,
-            email: usuario.email,
-            rol: usuario.rol,
-            perfilId: usuario.perfilId,
-        },
-        perfil,
-    };
 };
 
 module.exports = {

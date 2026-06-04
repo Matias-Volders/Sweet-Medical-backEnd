@@ -4,7 +4,7 @@ const getAll = () => UsuarioSchema.find();
 
 const getById = (id) => UsuarioSchema.findById(id);
 
-const getByEmail = (email) => UsuarioSchema.findOne({ email: String(email).toLowerCase().trim() });
+const getByEmail = (email) => UsuarioSchema.findOne({ email: String(email).toLowerCase().trim(), activo: true });
 
 const create = (data) => UsuarioSchema.create(data);
 
