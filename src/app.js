@@ -5,6 +5,7 @@ require("./db/schemas/UsuarioSchema");
 
 const express         = require("express");
 const swaggerUi       = require("swagger-ui-express");
+const cors = require("cors")
 const swaggerSpec     = require("./config/swagger");
 const { conectarDB }  = require("./db/connection");
 
@@ -20,10 +21,13 @@ const usuarioRoutes     = require("./routes/usuarioRoutes");
 const { notFoundHandler } = require("./middlewares/notFoundHandler");
 const { errorLogger }     = require("./middlewares/errorLogger");
 const { errorHandler }    = require("./middlewares/errorHandler");
+const { authHandler }     = require("./middlewares/authHandler")
 
 const app = express();
 
 app.use(express.json());
+
+app.use(cors({origin: 'http://localhost:3000'}));
 
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
