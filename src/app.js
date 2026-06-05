@@ -24,6 +24,10 @@ const { errorHandler }    = require("./middlewares/errorHandler");
 const app = express();
 
 app.use(express.json());
+app.use(cors({
+    origin: process.env.FRONTEND_URL, // agregar al .env el puerto
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'], // Verbos permitidos para seguridad
+}));
 
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
@@ -42,14 +46,5 @@ app.use("/notificaciones", notificacionRoutes);
 app.use(notFoundHandler);
 app.use(errorLogger);
 app.use(errorHandler);
-
-const PORT = process.env.PORT || 3000;
-
-conectarDB().then(() => {
-    app.listen(PORT, () => {
-        console.log(`Servidor corriendo en puerto ${PORT}`);
-        console.log(`Swagger: http://localhost:${PORT}/api-docs`);
-    });
-});
 
 module.exports = app;
