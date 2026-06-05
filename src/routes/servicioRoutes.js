@@ -49,6 +49,27 @@ module.exports = router;
  * @swagger
  * /servicios:
  *   get:
+ *     summary: Obtener servicios
+ *     tags: [Servicios]
+ *     parameters:
+ *       - in: query
+ *         name: tipo
+ *         required: false
+ *         schema:
+ *           type: string
+ *           enum: [ESPECIALIDAD, PRACTICA]
+ *         description: Filtra por tipo de servicio. Si no se indica, devuelve todos.
+ *     responses:
+ *       '200':
+ *         description: Lista de servicios
+ *       '400':
+ *         description: Tipo inválido
+ */
+
+/**
+ * @swagger
+ * /servicios:
+ *   get:
  *     summary: Obtiene todos los servicios
  *     tags: [Servicios]
  *     responses:

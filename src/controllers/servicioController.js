@@ -14,7 +14,8 @@ const getServicioById = async (req, res, next) => {
 
 const getServicios = async (req, res, next) => {
     try {
-        res.json(await service.getServicios());
+        const { tipo } = req.query
+        res.json(await service.getServicioByTipo(tipo));
     } catch (e) { next(e); }
 }
 

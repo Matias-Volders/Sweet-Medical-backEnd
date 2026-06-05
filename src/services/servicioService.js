@@ -4,6 +4,11 @@ const { validarTipoServicio, validarNombreServicio } = require("../utils/validac
 
 const getServicios = () => servicioRepo.getAll();
 
+const getServicioByTipo = async (tipo) => {
+    if (tipo) validarTipoServicio(tipo);
+    return servicioRepo.getByTipo(tipo);
+}
+
 const getServicioById = async (id) => {
     const servicio = await servicioRepo.getById(id);
     if (!servicio) throw new NotFoundError("Servicio no encontrado");
@@ -58,5 +63,5 @@ const updateEstado = async (id, activo) => {
 };
 
 module.exports = {
-    getServicios, getServicioById, crearServicio, update, updateEstado
+    getServicios, getServicioByTipo, getServicioById, crearServicio, update, updateEstado
 };
