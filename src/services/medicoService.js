@@ -1,6 +1,7 @@
 const medicoRepo = require("../repositories/medicoRepository");
 const usuarioService = require("../services/usuarioService");
 const { BadRequestError, NotFoundError, ConflictError } = require("../errors/AppError");
+const usuarioRepo = require("../repositories/usuarioRepository");
 
 const getMedicos = () => medicoRepo.getAll();
 
@@ -44,7 +45,6 @@ const createMedico = async (data) => {
         return medicoRepo.getById(medico._id);
     } catch (e) {
         // Evita dejar un usuario huérfano si falló la creación del médico
-        const usuarioRepo = require("../repositories/usuarioRepository");
         await usuarioRepo.remove(usuarioCreado._id);
         throw e;
     }

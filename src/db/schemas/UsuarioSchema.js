@@ -29,6 +29,7 @@ const usuarioSchema = new mongoose.Schema({
 }, {
     timestamps: true,
     versionKey: false,
+    toJSON: { virtuals: true } // para que el _id sea igual a id
 });
 
 usuarioSchema.index({ email: 1 }, { unique: true });

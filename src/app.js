@@ -7,6 +7,7 @@ const cors = require('cors');
 
 const express         = require("express");
 const swaggerUi       = require("swagger-ui-express");
+const cors = require("cors")
 const swaggerSpec     = require("./config/swagger");
 
 const turnoRoutes          = require("./routes/turnoRoutes");
@@ -21,6 +22,7 @@ const usuarioRoutes     = require("./routes/usuarioRoutes");
 const { notFoundHandler } = require("./middlewares/notFoundHandler");
 const { errorLogger }     = require("./middlewares/errorLogger");
 const { errorHandler }    = require("./middlewares/errorHandler");
+const { authHandler }     = require("./middlewares/authHandler")
 
 const app = express();
 
@@ -29,6 +31,8 @@ app.use(cors({
     origin: process.env.FRONTEND_URL, // agregar al .env el puerto
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'], // Verbos permitidos para seguridad
 }));
+
+app.use(cors({origin: 'http://localhost:3000'}));
 
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
