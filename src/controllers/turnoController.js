@@ -33,14 +33,15 @@ const getHistorialPacientePorMedico = async (req, res, next) => {
 const buscarTurnos = async (req, res, next) => {
     try {
         const { medicoId, servicioId, sede, fechaDesde, fechaHasta,
-            tipoServicio, nombreServicio,
-            page, limit, ordenCampo, ordenDireccion, pacienteId } = req.query;
+            tipoServicio, nombreServicio, estado,
+            //page, limit, ordenCampo, ordenDireccion, pacienteId } = req.query;
+            page, limit, ordenCampo, ordenDireccion } = req.query;
 
         const resultado = await service.buscarTurnos({
-            filtros:    { medicoId, servicioId, sede, fechaDesde, fechaHasta, tipoServicio, nombreServicio },
+            filtros:    { medicoId, servicioId, sede, fechaDesde, fechaHasta, tipoServicio, nombreServicio, estado: 'DISPONIBLE' },
             paginacion: { page, limit },
             orden:      { campo: ordenCampo, direccion: ordenDireccion },
-            pacienteId,
+            //pacienteId,
         });
 
         res.json(resultado);

@@ -72,17 +72,17 @@ const getHistorialPaciente = async (pacienteId, medicoId = null) => {
 // ─── búsqueda ─────────────────────────────────────────────────────────────────
 
 const buscarTurnos = async ({ filtros = {}, paginacion = {}, orden = {}, pacienteId } = {}) => {
-    if (!pacienteId) throw new BadRequestError("El pacienteId es obligatorio para buscar turnos");
+    //if (!pacienteId) throw new BadRequestError("El pacienteId es obligatorio para buscar turnos");
 
     filtros.estado = "DISPONIBLE";
     const { resultados, ...paginacionMeta } = await turnoRepo.buscar({ filtros, paginacion, orden });
 
-    const paciente = await validarPacienteExiste(pacienteId);
+    //const paciente = await validarPacienteExiste(pacienteId);
 
     let plan = null;
-    if (paciente.planId) {
-        plan = await obraSocialService.getPlanById(paciente.planId);
-    }
+    //if (paciente.planId) {
+    //    plan = await obraSocialService.getPlanById(paciente.planId);
+    //}
 
     const resultadosFormateados = resultados.map((turno) => {
         const turnoObj   = turno.toObject ? turno.toObject() : { ...turno };
