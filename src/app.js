@@ -2,6 +2,8 @@ require("dotenv").config();
 require("./db/schemas/ServicioSchema");
 require("./db/schemas/ObraSocialSchema");
 require("./db/schemas/UsuarioSchema");
+const cors = require('cors');
+
 
 const express         = require("express");
 const swaggerUi       = require("swagger-ui-express");
