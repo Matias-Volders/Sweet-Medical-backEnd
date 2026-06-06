@@ -8,7 +8,6 @@ const cors = require('cors');
 const express         = require("express");
 const swaggerUi       = require("swagger-ui-express");
 const swaggerSpec     = require("./config/swagger");
-const { conectarDB }  = require("./db/connection");
 
 const turnoRoutes          = require("./routes/turnoRoutes");
 const disponibilidadRoutes = require("./routes/disponibilidadRoutes");
