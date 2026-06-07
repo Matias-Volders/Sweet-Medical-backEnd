@@ -70,56 +70,70 @@ const getHistorialPaciente = async (pacienteId, medicoId = null) => {
 };
 
 // ─── búsqueda ─────────────────────────────────────────────────────────────────
-
 const buscarTurnos = async ({ filtros = {}, paginacion = {}, orden = {}, pacienteId } = {}) => {
-    //if (!pacienteId) throw new BadRequestError("El pacienteId es obligatorio para buscar turnos");
+    if (!pacienteId) {
+        throw new BadRequestError("El pacienteId es obligatorio para buscar turnos");
+    }
+
+    const paciente = await validarPacienteExiste(pacienteId);
 
     filtros.estado = "DISPONIBLE";
-    const { resultados, ...paginacionMeta } = await turnoRepo.buscar({ filtros, paginacion, orden });
 
-    //const paciente = await validarPacienteExiste(pacienteId);
+    const { resultados, ...paginacionMeta } = await turnoRepo.buscar({
+        filtros,
+        paginacion,
+        orden,
+    });
 
     let plan = null;
-    //if (paciente.planId) {
-    //    plan = await obraSocialService.getPlanById(paciente.planId);
-    //}
+
+    if (paciente.planId) {
+        plan = await obraSocialService.getPlanById(paciente.planId);
+    }
 
     const resultadosFormateados = resultados.map((turno) => {
-        const turnoObj   = turno.toObject ? turno.toObject() : { ...turno };
-        const precioBase = turnoObj.servicioId?.precioBase ?? 0;
+        const turnoObj = turno.toObject ? turno.toObject() : { ...turno };
+        const precioBase = turnoObj.servicioId?.precioBase ?? turnoObj.costo ?? 0;
 
         if (!plan) {
             return {
-                _id:          turnoObj._id,
-                profesional:  turnoObj.medicoId,
-                servicio:     turnoObj.servicioId,
-                fechaHora:    turnoObj.fechaHora,
-                sede:         turnoObj.sede,
-                costo:        precioBase,
-                cobertura:    "NO_CUBIERTO",
+                _id: turnoObj._id,
+                profesional: turnoObj.medicoId,
+                servicio: turnoObj.servicioId,
+                fechaHora: turnoObj.fechaHora,
+                sede: turnoObj.sede,
+                costo: precioBase,
+                cobertura: "NO_CUBIERTO",
             };
         }
 
         const coberturaPlan = plan.coberturas.find(
             (c) => String(c.servicioId) === String(turnoObj.servicioId?._id ?? turnoObj.servicioId)
         );
+
         const porcentaje = coberturaPlan?.porcentajeCubierto ?? null;
-        const { costoFinal, cobertura } = calcularCostoConCobertura(precioBase, porcentaje);
+
+        const { costoFinal, cobertura } = calcularCostoConCobertura(
+            precioBase,
+            porcentaje
+        );
 
         return {
-            _id:         turnoObj._id,
+            _id: turnoObj._id,
             profesional: turnoObj.medicoId,
-            servicio:    turnoObj.servicioId,
-            fechaHora:   turnoObj.fechaHora,
-            sede:        turnoObj.sede,
-            costo:       costoFinal,
+            servicio: turnoObj.servicioId,
+            fechaHora: turnoObj.fechaHora,
+            sede: turnoObj.sede,
+            costo: costoFinal,
             cobertura,
         };
     });
 
-    return { ...paginacionMeta, resultados: resultadosFormateados };
+    return {
+        ...paginacionMeta,
+        resultados: resultadosFormateados,
+    };
 };
-
 // ─── crear turno disponible ───────────────────────────────────────────────────
 
 const crearTurnoDisponible = async (data) => {
