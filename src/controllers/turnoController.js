@@ -29,25 +29,44 @@ const getHistorialPacientePorMedico = async (req, res, next) => {
         res.json(await service.getHistorialPaciente(req.params.pacienteId, req.params.medicoId));
     } catch (e) { next(e); }
 };
-
 const buscarTurnos = async (req, res, next) => {
     try {
-        const { medicoId, servicioId, sede, fechaDesde, fechaHasta,
-            tipoServicio, nombreServicio, estado,
-            //page, limit, ordenCampo, ordenDireccion, pacienteId } = req.query;
-            page, limit, ordenCampo, ordenDireccion } = req.query;
+        const {
+            medicoId,
+            servicioId,
+            sede,
+            fechaDesde,
+            fechaHasta,
+            tipoServicio,
+            nombreServicio,
+            page,
+            limit,
+            ordenCampo,
+            ordenDireccion,
+            pacienteId,
+        } = req.query;
 
         const resultado = await service.buscarTurnos({
-            filtros:    { medicoId, servicioId, sede, fechaDesde, fechaHasta, tipoServicio, nombreServicio, estado: 'DISPONIBLE' },
+            filtros: {
+                medicoId,
+                servicioId,
+                sede,
+                fechaDesde,
+                fechaHasta,
+                tipoServicio,
+                nombreServicio,
+                estado: "DISPONIBLE",
+            },
             paginacion: { page, limit },
-            orden:      { campo: ordenCampo, direccion: ordenDireccion },
-            //pacienteId,
+            orden: { campo: ordenCampo, direccion: ordenDireccion },
+            pacienteId,
         });
 
         res.json(resultado);
-    } catch (e) { next(e); }
+    } catch (e) {
+        next(e);
+    }
 };
-
 const crearTurnoDisponible = async (req, res, next) => {
     try {
         res.status(201).json(await service.crearTurnoDisponible(req.body));
