@@ -16,12 +16,24 @@ const login = async (email, password) => {
     if (!esValida) throw new UnauthorizedError("Credenciales inválidas");
 
     const token = jwt.sign(
-        { sub: usuario.id, email: usuario.email, rol: usuario.rol },
+        {
+            sub: usuario.id,
+            email: usuario.email,
+            rol: usuario.rol,
+            perfilId: usuario.perfilId
+        },
         process.env.JWT_SECRET
     );
 
-    return { token, usuario: { id: usuario.id, email: usuario.email, rol: usuario.rol } };
-
+    return {
+        token,
+        usuario: {
+            id: usuario.id,
+            email: usuario.email,
+            rol: usuario.rol,
+            perfilId: usuario.perfilId
+        }
+    };
 };
 
 const getUsuarios = () => usuarioRepo.getAll();
