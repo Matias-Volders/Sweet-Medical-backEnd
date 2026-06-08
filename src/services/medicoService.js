@@ -3,7 +3,10 @@ const usuarioService = require("../services/usuarioService");
 const { BadRequestError, NotFoundError, ConflictError } = require("../errors/AppError");
 const usuarioRepo = require("../repositories/usuarioRepository");
 
-const getMedicos = () => medicoRepo.getAll();
+const getMedicos = async ({ servicioId } = {}) => {
+    if (servicioId) return medicoRepo.getByServicio(servicioId);
+    return medicoRepo.getAll();
+}
 
 const getMedicoById = async (id) => {
     const medico = await medicoRepo.getById(id);

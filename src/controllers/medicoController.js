@@ -2,7 +2,8 @@ const service = require("../services/medicoService");
 
 const getMedicos = async (req, res, next) => {
     try {
-        res.json(await service.getMedicos());
+        const { servicioId } = req.query;
+        res.json(await service.getMedicos( { servicioId } ));
     } catch (e) { next(e); }
 };
 

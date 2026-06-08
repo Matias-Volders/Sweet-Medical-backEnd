@@ -1,4 +1,5 @@
 const MedicoSchema = require("../db/schemas/MedicoSchema");
+const mongoose = require("mongoose");
 
 const getAll = () => MedicoSchema.find().populate("servicios").populate("usuarioId", "email rol activo");
 
@@ -15,4 +16,6 @@ const update = (id, data) =>
 
 const remove = (id) => MedicoSchema.findByIdAndDelete(id);
 
-module.exports = { getAll, getById, getByMatricula, getByUsuario, create, update, remove };
+const getByServicio = (servicioId) => MedicoSchema.find({ servicios: servicioId });
+
+module.exports = { getAll, getById, getByMatricula, getByUsuario, getByServicio, create, update, remove };
