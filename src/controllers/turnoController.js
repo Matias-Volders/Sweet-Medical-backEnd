@@ -29,8 +29,12 @@ const getHistorialPacientePorMedico = async (req, res, next) => {
         res.json(await service.getHistorialPaciente(req.params.pacienteId, req.params.medicoId));
     } catch (e) { next(e); }
 };
+// timeout para simular retraso en la respuesta (para poder ver icono de carga en front)
+const delay = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+
 const buscarTurnos = async (req, res, next) => {
     try {
+        await delay(3000);
         const {
             medicoId,
             servicioId,

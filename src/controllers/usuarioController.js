@@ -25,12 +25,15 @@ const crearUsuario = async (req, res, next) => {
 };
 
 const login = async (req, res, next) => {
-    try {
-        const { email, password } = req.body;
-        res.json(await service.login(email, password));
-    } catch (e) {
-        next(e);
-    }
+    setTimeout(async () => {
+        try {
+            const { email, password } = req.body;
+            res.json(await service.login(email, password));
+        } catch (e) {
+            next(e);
+        }
+    }, 3000);
+    console.log("login")
 };
 
 module.exports = {
