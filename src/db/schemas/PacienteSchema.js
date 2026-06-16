@@ -18,6 +18,11 @@ const pacienteSchema = new mongoose.Schema({
         unique: true,
         trim: true,
     },
+    usuarioId: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Usuario",
+        default: null,
+    },
     obraSocialId: {
         type: mongoose.Schema.Types.ObjectId,
         ref: "ObraSocial",
@@ -35,5 +40,6 @@ const pacienteSchema = new mongoose.Schema({
 
 pacienteSchema.index({ dni: 1 });
 pacienteSchema.index({ usuario: 1 });
+pacienteSchema.index({ usuarioId: 1 });
 
 module.exports = mongoose.model("Paciente", pacienteSchema);

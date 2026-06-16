@@ -1,8 +1,8 @@
-
 const pacienteRepo = require("../repositories/pacienteRepository");
 const medicoRepo = require("../repositories/medicoRepository");
+const usuarioRepo = require("../repositories/usuarioRepository");
 const notificacionRepo = require("../repositories/notificacionRepository");
-const servicioRepo = require("../repositories/servicioRepository")
+const servicioRepo = require("../repositories/servicioRepository");
 
 const { validarObjectId } = require("../utils/mongoUtils");
 const { NotFoundError, BadRequestError, ConflictError} = require("../errors/AppError");
@@ -34,13 +34,13 @@ const validarMedicoExiste = async (medicoId) => {
 const validarUsuarioExiste = async (usuarioId) => {
     validarObjectId(usuarioId, "El usuarioId");
 
-    const paciente = await pacienteRepo.getById(usuarioId);
-    const medico = await medicoRepo.getById(usuarioId);
-    
-    if(!medico && !paciente){
-        throw new NotFoundError("Usuario no encontrado");
-    }  
+    const usuario = await usuarioRepo.getById(usuarioId);
 
+    if (!usuario) {
+        throw new NotFoundError("Usuario no encontrado");
+    }
+
+    return usuario;
 };
 
 const validarNotificacionExiste = async (notificacionId) => {
@@ -53,7 +53,6 @@ const validarNotificacionExiste = async (notificacionId) => {
     }
 
     return notificacion;
-
 };
 
 const validarNombreServicio = async (nuevoNombre) => {

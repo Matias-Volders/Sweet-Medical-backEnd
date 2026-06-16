@@ -6,6 +6,8 @@ const crearServicio = async (req, res, next) => {
     } catch (e) { next(e); }
 };
 
+const delay = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+
 const getServicioById = async (req, res, next) => {
     try {
         res.json(await service.getServicioById(req.params.id));
@@ -14,7 +16,9 @@ const getServicioById = async (req, res, next) => {
 
 const getServicios = async (req, res, next) => {
     try {
-        res.json(await service.getServicios());
+        await delay(1500);
+        const { tipo } = req.query
+        res.json(await service.getServicioByTipo(tipo));
     } catch (e) { next(e); }
 }
 

@@ -34,10 +34,17 @@ class UnprocessableEntityError extends AppError {
     }
 }
 
+class UnauthorizedError extends AppError {
+    constructor(message){
+        super(message, 401)
+    }
+}
+
 module.exports = {
     AppError,
     BadRequestError,
     NotFoundError,
     ConflictError,
-    UnprocessableEntityError
+    UnprocessableEntityError,
+    UnauthorizedError
 };

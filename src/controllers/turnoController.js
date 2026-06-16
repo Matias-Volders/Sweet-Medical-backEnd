@@ -20,27 +20,57 @@ const getTurnosByMedico = async (req, res, next) => {
 
 const getHistorialPaciente = async (req, res, next) => {
     try {
-        res.json(await service.getHistorialPaciente(req.params.pacienteId));
+        res.json(await service.getHistorialPaciente(req.params.pacienteId, req.query.medicoId));
     } catch (e) { next(e); }
 };
 
+const getHistorialPacientePorMedico = async (req, res, next) => {
+    try {
+        res.json(await service.getHistorialPaciente(req.params.pacienteId, req.params.medicoId));
+    } catch (e) { next(e); }
+};
+// timeout para simular retraso en la respuesta (para poder ver icono de carga en front)
+const delay = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+
 const buscarTurnos = async (req, res, next) => {
     try {
-        const { medicoId, servicioId, sede, fechaDesde, fechaHasta,
-            tipoServicio, nombreServicio,
-            page, limit, ordenCampo, ordenDireccion, pacienteId } = req.query;
+        await delay(3000);
+        const {
+            medicoId,
+            servicioId,
+            sede,
+            fechaDesde,
+            fechaHasta,
+            tipoServicio,
+            nombreServicio,
+            page,
+            limit,
+            ordenCampo,
+            ordenDireccion,
+            pacienteId,
+        } = req.query;
 
         const resultado = await service.buscarTurnos({
-            filtros:    { medicoId, servicioId, sede, fechaDesde, fechaHasta, tipoServicio, nombreServicio },
+            filtros: {
+                medicoId,
+                servicioId,
+                sede,
+                fechaDesde,
+                fechaHasta,
+                tipoServicio,
+                nombreServicio,
+                estado: "DISPONIBLE",
+            },
             paginacion: { page, limit },
-            orden:      { campo: ordenCampo, direccion: ordenDireccion },
+            orden: { campo: ordenCampo, direccion: ordenDireccion },
             pacienteId,
         });
 
         res.json(resultado);
-    } catch (e) { next(e); }
+    } catch (e) {
+        next(e);
+    }
 };
-
 const crearTurnoDisponible = async (req, res, next) => {
     try {
         res.status(201).json(await service.crearTurnoDisponible(req.body));
@@ -97,7 +127,7 @@ const cambiarTurno = async (req, res, next) => {
 };
 
 module.exports = {
-    getTurnos, getTurnoById, getTurnosByMedico, getHistorialPaciente,
+    getTurnos, getTurnoById, getTurnosByMedico, getHistorialPaciente, getHistorialPacientePorMedico,
     buscarTurnos, crearTurnoDisponible, reservarTurno,
     cancelarTurnoPaciente, cancelarTurnoMedico,
     marcarRealizado, proponerCambioFecha, responderPropuestaCambio, cambiarTurno,
