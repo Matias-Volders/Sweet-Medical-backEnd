@@ -4,7 +4,7 @@ const getAll = () => DisponibilidadSchema.find();
 
 const getById = (id) => DisponibilidadSchema.findById(id);
 
-const getByMedico = (medicoId) => DisponibilidadSchema.find({ medicoId });
+const getByMedico = (medicoId) => DisponibilidadSchema.find({ medicoId }).populate("servicioId");
 
 const create = (data) => DisponibilidadSchema.create(data);
 
