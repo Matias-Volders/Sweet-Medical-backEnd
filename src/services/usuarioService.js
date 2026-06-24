@@ -69,6 +69,13 @@ const crearUsuario = async ({ email, password, rol, perfilId = null }) => {
     });
 };
 
+const modificarUsuario = async (usuarioId, email) => {
+    if (!email) throw new BadRequestError("El email del usuario es obligatorio");
+    const existente = await usuarioRepo.getByEmail(email);
+    if (existente) throw new ConflictError("Ya existe un usuario con ese email");
+    return usuarioRepo.update(usuarioId, { email });
+}
+
 const vincularPerfil = async (usuarioId, perfilId) => {
     await getUsuarioById(usuarioId);
     validarObjectId(perfilId, "El perfilId");
@@ -82,4 +89,5 @@ module.exports = {
     crearUsuario,
     vincularPerfil,
     login,
+    modificarUsuario
 };

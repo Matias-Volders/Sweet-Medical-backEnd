@@ -4,6 +4,7 @@ const controller = require("../controllers/usuarioController");
 
 router.get("/", controller.getUsuarios);
 router.get("/:id", controller.getUsuarioById);
+router.patch("/:id", controller.modificarUsuario);
 router.post("/login", controller.login);
 router.post("/", controller.crearUsuario);
 
