@@ -255,43 +255,148 @@ const marcarRealizado = async (turnoId, medicoId) => {
 
 // ─── propuesta de cambio ──────────────────────────────────────────────────────
 
-const proponerCambioFecha = async (turnoId, nuevaFechaHora, propuestoPor) => {
-    if (!nuevaFechaHora) throw new BadRequestError("La nueva fechaHora es obligatoria");
+const obtenerUsuarioIdDesdePerfil = (perfil) => {
+    return perfil?.usuarioId?._id || perfil?.usuarioId || perfil?._id;
+};
+
+const proponerCambioFecha = async (turnoId, nuevaFechaHora, propuestoPor, actorId) => {
+    if (!nuevaFechaHora) {
+        throw new BadRequestError("La nueva fechaHora es obligatoria");
+    }
+
+    if (!["MEDICO", "PACIENTE"].includes(propuestoPor)) {
+        throw new BadRequestError("propuestoPor debe ser MEDICO o PACIENTE");
+    }
+
+    if (!actorId) {
+        throw new BadRequestError("El actorId es obligatorio");
+    }
 
     const turno = await turnoRepo.getById(turnoId);
-    if (!turno) throw new NotFoundError("Turno no encontrado");
-    if (!["RESERVADO", "CONFIRMADO"].includes(turno.estado))
-        throw new UnprocessableEntityError("No se puede proponer cambio en el estado actual del turno");
-    if (turno.propuestaCambio?.estado === "PENDIENTE")
+
+    if (!turno) {
+        throw new NotFoundError("Turno no encontrado");
+    }
+
+    if (!["RESERVADO", "CONFIRMADO"].includes(turno.estado)) {
+        throw new UnprocessableEntityError(
+            "No se puede proponer cambio en el estado actual del turno"
+        );
+    }
+
+    if (turno.propuestaCambio?.estado === "PENDIENTE") {
         throw new ConflictError("Ya existe una propuesta de cambio pendiente");
+    }
+
+    const paciente = await validarPacienteExiste(turno.pacienteId);
+    const medico = await validarMedicoExiste(turno.medicoId);
+
+    if (
+        propuestoPor === "MEDICO" &&
+        String(turno.medicoId) !== String(actorId)
+    ) {
+        throw new UnprocessableEntityError(
+            "El turno no pertenece a este médico"
+        );
+    }
+
+    if (
+        propuestoPor === "PACIENTE" &&
+        String(turno.pacienteId) !== String(actorId)
+    ) {
+        throw new UnprocessableEntityError(
+            "El turno no pertenece a este paciente"
+        );
+    }
 
     const disponibilidades = await disponibilidadRepo.getByMedico(turno.medicoId);
     const turnosExistentes = await turnoRepo.getByMedico(turno.medicoId);
-    validarSlotDisponible(turno.medicoId, nuevaFechaHora, disponibilidades, turnosExistentes, turnoId);
+
+    validarSlotDisponible(
+        turno.medicoId,
+        nuevaFechaHora,
+        disponibilidades,
+        turnosExistentes,
+        turnoId
+    );
 
     const turnoActualizado = await turnoRepo.setPropuestaCambio(turnoId, {
         nuevaFechaHora: new Date(nuevaFechaHora),
-        propuestoPor: "MEDICO",
+        propuestoPor,
         estado: "PENDIENTE",
         creadaEn: new Date(),
     });
 
+    const destinatario =
+        propuestoPor === "MEDICO"
+            ? obtenerUsuarioIdDesdePerfil(paciente)
+            : obtenerUsuarioIdDesdePerfil(medico);
+
+    const remitente =
+        propuestoPor === "MEDICO"
+            ? obtenerUsuarioIdDesdePerfil(medico)
+            : obtenerUsuarioIdDesdePerfil(paciente);
+
+    const actorTexto =
+        propuestoPor === "MEDICO"
+            ? "El médico"
+            : "El paciente";
+
     await notificacionService.crearNotificacion({
-        destinatario: turno.pacienteId,
-        remitente:    turno.medicoId,
+        destinatario,
+        remitente,
         turnoId,
-        tipo:    Notificacion.TipoNotificacion.PROPUESTA_CAMBIO,
-        mensaje: `El médico propuso cambiar tu turno al ${new Date(nuevaFechaHora).toLocaleString("es-AR", { timeZone: "America/Argentina/Buenos_Aires" })}.`,
+        tipo: Notificacion.TipoNotificacion.PROPUESTA_CAMBIO,
+        mensaje: `${actorTexto} propuso cambiar el turno al ${new Date(
+            nuevaFechaHora
+        ).toLocaleString("es-AR", {
+            timeZone: "America/Argentina/Buenos_Aires",
+        })}.`,
     });
 
     return turnoActualizado;
 };
 
-const responderPropuestaCambio = async (turnoId, aceptar) => {
+const responderPropuestaCambio = async (turnoId, aceptar, actorId) => {
+    if (typeof aceptar !== "boolean") {
+        throw new BadRequestError("El campo aceptar debe ser booleano");
+    }
+
+    if (!actorId) {
+        throw new BadRequestError("El actorId es obligatorio");
+    }
+
     const turno = await turnoRepo.getById(turnoId);
-    if (!turno) throw new NotFoundError("Turno no encontrado");
-    if (!turno.propuestaCambio || turno.propuestaCambio.estado !== "PENDIENTE")
-        throw new UnprocessableEntityError("No hay propuesta de cambio pendiente");
+
+    if (!turno) {
+        throw new NotFoundError("Turno no encontrado");
+    }
+
+    if (!turno.propuestaCambio || turno.propuestaCambio.estado !== "PENDIENTE") {
+        throw new UnprocessableEntityError(
+            "No hay propuesta de cambio pendiente"
+        );
+    }
+
+    const paciente = await validarPacienteExiste(turno.pacienteId);
+    const medico = await validarMedicoExiste(turno.medicoId);
+
+    const propuestaFueDelMedico =
+        turno.propuestaCambio.propuestoPor === "MEDICO";
+
+    if (propuestaFueDelMedico) {
+        if (String(turno.pacienteId) !== String(actorId)) {
+            throw new UnprocessableEntityError(
+                "Solo el paciente puede responder esta propuesta"
+            );
+        }
+    } else {
+        if (String(turno.medicoId) !== String(actorId)) {
+            throw new UnprocessableEntityError(
+                "Solo el médico puede responder esta propuesta"
+            );
+        }
+    }
 
     if (aceptar) {
         await turnoRepo.update(turnoId, {
@@ -299,19 +404,37 @@ const responderPropuestaCambio = async (turnoId, aceptar) => {
             "propuestaCambio.estado": "ACEPTADA",
         });
     } else {
-        await turnoRepo.update(turnoId, { "propuestaCambio.estado": "RECHAZADA" });
+        await turnoRepo.update(turnoId, {
+            "propuestaCambio.estado": "RECHAZADA",
+        });
     }
 
     const turnoActualizado = await turnoRepo.getById(turnoId);
-    const tipo = aceptar ? Notificacion.TipoNotificacion.PROPUESTA_ACEPTADA : Notificacion.TipoNotificacion.PROPUESTA_RECHAZADA;
+
+    const tipo = aceptar
+        ? Notificacion.TipoNotificacion.PROPUESTA_ACEPTADA
+        : Notificacion.TipoNotificacion.PROPUESTA_RECHAZADA;
+
     const textoRespuesta = aceptar ? "aceptó" : "rechazó";
 
+    const destinatario = propuestaFueDelMedico
+        ? obtenerUsuarioIdDesdePerfil(medico)
+        : obtenerUsuarioIdDesdePerfil(paciente);
+
+    const remitente = propuestaFueDelMedico
+        ? obtenerUsuarioIdDesdePerfil(paciente)
+        : obtenerUsuarioIdDesdePerfil(medico);
+
+    const actorTexto = propuestaFueDelMedico
+        ? "El paciente"
+        : "El médico";
+
     await notificacionService.crearNotificacion({
-        destinatario: turno.medicoId,
-        remitente:    turno.pacienteId,
+        destinatario,
+        remitente,
         turnoId,
         tipo,
-        mensaje: `El paciente ${textoRespuesta} el cambio de fecha propuesto.`,
+        mensaje: `${actorTexto} ${textoRespuesta} el cambio de fecha propuesto.`,
     });
 
     return turnoActualizado;
