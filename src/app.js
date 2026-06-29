@@ -31,8 +31,6 @@ app.use(cors({
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'], // Verbos permitidos para seguridad
 }));
 
-app.use(cors({origin: 'http://localhost:3000'}));
-
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
 app.use("/turnos",           turnoRoutes);
