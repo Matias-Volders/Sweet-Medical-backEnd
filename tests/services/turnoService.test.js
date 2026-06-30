@@ -24,13 +24,21 @@ const fechaFutura = (diasExtra = 7, hora = 10, minutos = 0) => {
     return d;
 };
 
+const IDS = {
+    turno: "000000000000000000000001",
+    medico: "000000000000000000000002",
+    paciente: "000000000000000000000003",
+    servicio: "000000000000000000000004",
+    plan: "000000000000000000000005",
+}
+
 const makeTurno = (overrides = {}) => ({
-    _id:             "turno-1",
-    medicoId:        "medico-1",
-    pacienteId:      "paciente-1",
+    _id:             IDS.turno,
+    medicoId:        IDS.medico,
+    pacienteId:      IDS.paciente,
     fechaHora:       fechaFutura(48),
     sede:            "Sede Central",
-    servicioId:      "servicio-1",
+    servicioId:      IDS.servicio,
     estado:          "RESERVADO",
     propuestaCambio: null,
     ...overrides,
@@ -43,8 +51,8 @@ beforeEach(() => {
     validacionesUtils.validarPacienteExiste.mockResolvedValue(undefined);
     // validarObjectId es síncrono — no lanza nada por defecto
     mongoUtils.validarObjectId.mockReturnValue(undefined);
-    servicioService.getServicioById.mockResolvedValue({ _id: "servicio-1", precioBase: 1000, activo: true });
-    obraSocialService.getPlanById.mockResolvedValue({ _id: "plan-1", coberturas: [] });
+    servicioService.getServicioById.mockResolvedValue({ _id: IDS.servicio, precioBase: 1000, activo: true });
+    obraSocialService.getPlanById.mockResolvedValue({ _id: IDS.plan, coberturas: [] });
 });
 
 // ─── getTurnoById ─────────────────────────────────────────────────────────────
@@ -53,7 +61,7 @@ describe("getTurnoById", () => {
         const turno = makeTurno();
         turnoRepo.getById.mockResolvedValue(turno);
 
-        const result = await turnoService.getTurnoById("turno-1");
+        const result = await turnoService.getTurnoById(IDS.turno);
         expect(result).toEqual(turno);
     });
 
@@ -74,15 +82,15 @@ describe("crearTurnoDisponible", () => {
     const horaFin = "13:00";
 
     const dataValida = {
-        medicoId:   "medico-1",
+        medicoId:   IDS.medico,
         fechaHora:  fecha.toISOString(),
         sede:       "Sede Central",
-        servicioId: "servicio-1",
+        servicioId: IDS.servicio,
     };
 
     beforeEach(() => {
         disponibilidadRepo.getByMedico.mockResolvedValue([
-            { medicoId: "medico-1", diaSemana: dia, horaDesde: hora, horaHasta: horaFin },
+            { medicoId: IDS.medico, diaSemana: dia, horaDesde: hora, horaHasta: horaFin },
         ]);
         turnoRepo.getByMedico.mockResolvedValue([]);
         turnoRepo.create.mockResolvedValue({ ...dataValida, estado: "DISPONIBLE" });
@@ -118,7 +126,7 @@ describe("crearTurnoDisponible", () => {
 
     it("lanza ConflictError si ya existe un turno en ese slot", async () => {
         turnoRepo.getByMedico.mockResolvedValue([
-            { medicoId: "medico-1", fechaHora: fecha, estado: "RESERVADO", _id: "otro" },
+            { medicoId: IDS.medico, fechaHora: fecha, estado: "RESERVADO", _id: "otro" },
         ]);
         await expect(turnoService.crearTurnoDisponible(dataValida))
             .rejects.toMatchObject({ statusCode: 409 });
@@ -129,11 +137,11 @@ describe("crearTurnoDisponible", () => {
 describe("reservarTurno", () => {
     it("reserva exitosamente un turno disponible", async () => {
         const turno   = makeTurno({ estado: "DISPONIBLE", pacienteId: null });
-        const updated = { ...turno, estado: "RESERVADO", pacienteId: "paciente-1" };
+        const updated = { ...turno, estado: "RESERVADO", pacienteId: IDS.paciente };
         turnoRepo.getById.mockResolvedValue(turno);
         turnoRepo.update.mockResolvedValue(updated);
 
-        const result = await turnoService.reservarTurno("turno-1", "paciente-1");
+        const result = await turnoService.reservarTurno(IDS.turno, IDS.paciente);
         expect(result.estado).toBe("RESERVADO");
     });
 
@@ -142,19 +150,19 @@ describe("reservarTurno", () => {
         // entonces llega al getById y al chequeo de estado
         turnoRepo.getById.mockResolvedValue(makeTurno({ estado: "RESERVADO" }));
 
-        await expect(turnoService.reservarTurno("turno-1", "paciente-1"))
+        await expect(turnoService.reservarTurno(IDS.turno, IDS.paciente))
             .rejects.toMatchObject({ statusCode: 409 });
     });
 
     it("lanza BadRequestError si no se envía pacienteId", async () => {
-        await expect(turnoService.reservarTurno("turno-1", ""))
+        await expect(turnoService.reservarTurno(IDS.turno, ""))
             .rejects.toMatchObject({ statusCode: 400 });
     });
 
     it("lanza NotFoundError si el turno no existe", async () => {
         turnoRepo.getById.mockResolvedValue(null);
 
-        await expect(turnoService.reservarTurno("turno-1", "paciente-1"))
+        await expect(turnoService.reservarTurno(IDS.turno, IDS.paciente))
             .rejects.toMatchObject({ statusCode: 404 });
     });
 });
@@ -162,24 +170,24 @@ describe("reservarTurno", () => {
 // ─── cancelarTurnoPaciente ────────────────────────────────────────────────────
 describe("cancelarTurnoPaciente", () => {
     it("cancela exitosamente con más de 1 hora de anticipación", async () => {
-        const turno = makeTurno({ fechaHora: fechaFutura(3), pacienteId: "paciente-1" });
+        const turno = makeTurno({ fechaHora: fechaFutura(3), pacienteId: IDS.paciente });
         turnoRepo.getById.mockResolvedValue(turno);
         turnoRepo.updateEstado.mockResolvedValue({ ...turno, estado: "CANCELADO" });
 
-        const result = await turnoService.cancelarTurnoPaciente("turno-1", "paciente-1", "Motivo válido");
+        const result = await turnoService.cancelarTurnoPaciente(IDS.turno, IDS.paciente, "Motivo válido");
         expect(result.estado).toBe("CANCELADO");
     });
 
 
     it("lanza BadRequestError si no se envía motivo", async () => {
-        await expect(turnoService.cancelarTurnoPaciente("turno-1", "paciente-1", ""))
+        await expect(turnoService.cancelarTurnoPaciente(IDS.turno, IDS.paciente, ""))
             .rejects.toMatchObject({ statusCode: 400 });
     });
 
     it("lanza UnprocessableEntityError si el turno no pertenece al paciente", async () => {
         turnoRepo.getById.mockResolvedValue(makeTurno({ pacienteId: "otro-paciente" }));
 
-        await expect(turnoService.cancelarTurnoPaciente("turno-1", "paciente-1", "motivo"))
+        await expect(turnoService.cancelarTurnoPaciente(IDS.turno, IDS.paciente, "motivo"))
             .rejects.toMatchObject({ statusCode: 422 });
     });
 });
@@ -187,23 +195,23 @@ describe("cancelarTurnoPaciente", () => {
 // ─── cancelarTurnoMedico ──────────────────────────────────────────────────────
 describe("cancelarTurnoMedico", () => {
     it("cancela exitosamente con más de 1 hora de anticipación", async () => {
-        const turno = makeTurno({ fechaHora: fechaFutura(3), medicoId: "medico-1" });
+        const turno = makeTurno({ fechaHora: fechaFutura(3), medicoId: IDS.medico });
         turnoRepo.getById.mockResolvedValue(turno);
         turnoRepo.updateEstado.mockResolvedValue({ ...turno, estado: "CANCELADO" });
 
-        const result = await turnoService.cancelarTurnoMedico("turno-1", "medico-1", "Motivo válido");
+        const result = await turnoService.cancelarTurnoMedico(IDS.turno, IDS.medico, "Motivo válido");
         expect(result.estado).toBe("CANCELADO");
     });
 
     it("lanza UnprocessableEntityError si el turno no pertenece al médico", async () => {
         turnoRepo.getById.mockResolvedValue(makeTurno({ medicoId: "otro-medico" }));
 
-        await expect(turnoService.cancelarTurnoMedico("turno-1", "medico-1", "motivo"))
+        await expect(turnoService.cancelarTurnoMedico(IDS.turno, IDS.medico, "motivo"))
             .rejects.toMatchObject({ statusCode: 422 });
     });
 
     it("lanza BadRequestError si no se envía motivo", async () => {
-        await expect(turnoService.cancelarTurnoMedico("turno-1", "medico-1", ""))
+        await expect(turnoService.cancelarTurnoMedico(IDS.turno, IDS.medico, ""))
             .rejects.toMatchObject({ statusCode: 400 });
     });
 });
@@ -211,25 +219,25 @@ describe("cancelarTurnoMedico", () => {
 // ─── marcarRealizado ──────────────────────────────────────────────────────────
 describe("marcarRealizado", () => {
     it("marca el turno como realizado", async () => {
-        const turno = makeTurno({ estado: "RESERVADO", medicoId: "medico-1" });
+        const turno = makeTurno({ estado: "RESERVADO", medicoId: IDS.medico });
         turnoRepo.getById.mockResolvedValue(turno);
         turnoRepo.updateEstado.mockResolvedValue({ ...turno, estado: "REALIZADO" });
 
-        const result = await turnoService.marcarRealizado("turno-1", "medico-1");
+        const result = await turnoService.marcarRealizado(IDS.turno, IDS.medico);
         expect(result.estado).toBe("REALIZADO");
     });
 
     it("lanza UnprocessableEntityError si el turno está cancelado", async () => {
-        turnoRepo.getById.mockResolvedValue(makeTurno({ estado: "CANCELADO", medicoId: "medico-1" }));
+        turnoRepo.getById.mockResolvedValue(makeTurno({ estado: "CANCELADO", medicoId: IDS.medico }));
 
-        await expect(turnoService.marcarRealizado("turno-1", "medico-1"))
+        await expect(turnoService.marcarRealizado(IDS.turno, IDS.medico))
             .rejects.toMatchObject({ statusCode: 422 });
     });
 
     it("lanza UnprocessableEntityError si el turno no pertenece al médico", async () => {
         turnoRepo.getById.mockResolvedValue(makeTurno({ medicoId: "otro-medico" }));
 
-        await expect(turnoService.marcarRealizado("turno-1", "medico-1"))
+        await expect(turnoService.marcarRealizado(IDS.turno, IDS.medico))
             .rejects.toMatchObject({ statusCode: 422 });
     });
 });
@@ -247,7 +255,7 @@ describe("proponerCambioFecha", () => {
             propuestaCambio: { estado: "PENDIENTE" },
         }));
 
-        await expect(turnoService.proponerCambioFecha("turno-1", nuevaFecha.toISOString(), "MEDICO"))
+        await expect(turnoService.proponerCambioFecha(IDS.turno, nuevaFecha.toISOString(), "MEDICO", IDS.medico))
             .rejects.toMatchObject({ statusCode: 409 });
     });
 });
@@ -255,38 +263,38 @@ describe("proponerCambioFecha", () => {
 // ─── getHistorialPaciente ────────────────────────────────────────────────────
 describe("getHistorialPaciente", () => {
     it("consulta el historial general de un paciente", async () => {
-        const turnos = [makeTurno({ _id: "turno-1" })];
+        const turnos = [makeTurno({ _id: IDS.turno })];
 
         validacionesUtils.validarPacienteExiste.mockResolvedValue({
-            _id: "paciente-1",
+            _id: IDS.paciente,
             planId: null,
         });
         turnoRepo.getByPaciente.mockResolvedValue(turnos);
 
-        const result = await turnoService.getHistorialPaciente("paciente-1");
+        const result = await turnoService.getHistorialPaciente(IDS.paciente);
 
-        expect(validacionesUtils.validarPacienteExiste).toHaveBeenCalledWith("paciente-1");
-        expect(turnoRepo.getByPaciente).toHaveBeenCalledWith("paciente-1");
+        expect(validacionesUtils.validarPacienteExiste).toHaveBeenCalledWith(IDS.paciente);
+        expect(turnoRepo.getByPaciente).toHaveBeenCalledWith(IDS.paciente);
         expect(result).toEqual(turnos);
     });
 
     it("consulta el historial de un paciente filtrado por un médico", async () => {
-        const turnos = [makeTurno({ _id: "turno-1", medicoId: "medico-1" })];
+        const turnos = [makeTurno({ _id: IDS.turno, medicoId: IDS.medico })];
 
         validacionesUtils.validarPacienteExiste.mockResolvedValue({
-            _id: "paciente-1",
+            _id: IDS.paciente,
             planId: null,
         });
         validacionesUtils.validarMedicoExiste.mockResolvedValue({
-            _id: "medico-1",
+            _id: validacionesUtils.validarPacienteExiste,
         });
         turnoRepo.getByPacienteAndMedico.mockResolvedValue(turnos);
 
-        const result = await turnoService.getHistorialPaciente("paciente-1", "medico-1");
+        const result = await turnoService.getHistorialPaciente(IDS.paciente, IDS.medico);
 
-        expect(validacionesUtils.validarPacienteExiste).toHaveBeenCalledWith("paciente-1");
-        expect(validacionesUtils.validarMedicoExiste).toHaveBeenCalledWith("medico-1");
-        expect(turnoRepo.getByPacienteAndMedico).toHaveBeenCalledWith("paciente-1", "medico-1");
+        expect(validacionesUtils.validarPacienteExiste).toHaveBeenCalledWith(IDS.paciente);
+        expect(validacionesUtils.validarMedicoExiste).toHaveBeenCalledWith(IDS.medico);
+        expect(turnoRepo.getByPacienteAndMedico).toHaveBeenCalledWith(IDS.paciente, IDS.medico);
         expect(result).toEqual(turnos);
     });
 });
@@ -295,10 +303,10 @@ describe("getHistorialPaciente", () => {
 describe("buscarTurnos", () => {
     it("busca turnos disponibles con filtros, paginación, orden y cálculo de cobertura", async () => {
         const turnoDisponible = {
-            _id: "turno-1",
-            medicoId: { _id: "medico-1", nombre: "Dra. López" },
+            _id: IDS.turno,
+            medicoId: { _id: IDS.medico, nombre: "Dra. López" },
             servicioId: {
-                _id: "servicio-1",
+                _id: IDS.servicio,
                 nombre: "Cardiología",
                 tipo: "ESPECIALIDAD",
                 precioBase: 10000,
@@ -317,14 +325,14 @@ describe("buscarTurnos", () => {
         };
 
         validacionesUtils.validarPacienteExiste.mockResolvedValue({
-            _id: "paciente-1",
-            planId: "plan-1",
+            _id: IDS.paciente,
+            planId: IDS.plan,
         });
 
         obraSocialService.getPlanById.mockResolvedValue({
-            _id: "plan-1",
+            _id: IDS.plan,
             coberturas: [
-                { servicioId: "servicio-1", porcentajeCubierto: 80 },
+                { servicioId: IDS.servicio, porcentajeCubierto: 80 },
             ],
         });
 
@@ -337,9 +345,9 @@ describe("buscarTurnos", () => {
         });
 
         const result = await turnoService.buscarTurnos({
-            pacienteId: "paciente-1",
+            pacienteId: IDS.paciente,
             filtros: {
-                medicoId: "medico-1",
+                medicoId: IDS.medico,
                 nombreServicio: "cardio",
                 sede: "centro",
                 fechaDesde: "2026-06-01",
@@ -351,7 +359,7 @@ describe("buscarTurnos", () => {
 
         expect(turnoRepo.buscar).toHaveBeenCalledWith({
             filtros: expect.objectContaining({
-                medicoId: "medico-1",
+                medicoId: IDS.medico,
                 nombreServicio: "cardio",
                 sede: "centro",
                 fechaDesde: "2026-06-01",
@@ -363,7 +371,7 @@ describe("buscarTurnos", () => {
         });
 
         expect(result.resultados[0]).toMatchObject({
-            _id: "turno-1",
+            _id: IDS.turno,
             costo: 2000,
             cobertura: "PARCIALMENTE_CUBIERTO",
         });
