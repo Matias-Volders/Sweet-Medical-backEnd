@@ -1,14 +1,13 @@
 const express = require("express");
 const router = express.Router();
 const controller = require("../controllers/disponibilidadController");
-const { verificarToken } = require("../middlewares/authHandler");
 
-router.get("/", verificarToken, controller.getDisponibilidades);
-router.get("/medico/:id", verificarToken, controller.getDisponibilidadByMedico);
-router.get("/:id", verificarToken, controller.getDisponibilidadById);
-router.post("/", verificarToken, controller.createDisponibilidad);
-router.delete("/:id", verificarToken, controller.deleteDisponibilidad);
-router.patch("/:id", verificarToken, controller.updateDisponibilidad);
+router.get("/", controller.getDisponibilidades);
+router.get("/medico/:id", controller.getDisponibilidadByMedico);
+router.get("/:id", controller.getDisponibilidadById);
+router.post("/", controller.createDisponibilidad);
+router.delete("/:id", controller.deleteDisponibilidad);
+router.patch("/:id", controller.updateDisponibilidad);
 
 module.exports = router;
 

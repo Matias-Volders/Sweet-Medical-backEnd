@@ -1,22 +1,21 @@
 const express = require("express");
 const router  = express.Router();
 const controller  = require("../controllers/turnoController");
-const { verificarToken } = require("../middlewares/authHandler")
 
-router.get("/", verificarToken, controller.getTurnos);
-router.get("/buscar", verificarToken, controller.buscarTurnos);
-router.get("/medico/:medicoId", verificarToken, controller.getTurnosByMedico);
-router.get("/paciente/:pacienteId/historial", verificarToken, controller.getHistorialPaciente);
-router.get("/medico/:medicoId/paciente/:pacienteId/historial", verificarToken, controller.getHistorialPacientePorMedico);
-router.get("/:id", verificarToken, controller.getTurnoById);
-router.post("/", verificarToken, controller.crearTurnoDisponible);
-router.patch("/:id/reservar", verificarToken, controller.reservarTurno);
-router.patch("/:id/cancelar-paciente", verificarToken, controller.cancelarTurnoPaciente);
-router.patch("/:id/cancelar-medico", verificarToken, controller.cancelarTurnoMedico);
-router.patch("/:id/realizado", verificarToken, controller.marcarRealizado);
-router.patch("/:id/propuesta-cambio", verificarToken, controller.proponerCambioFecha);
-router.patch("/:id/responder-cambio", verificarToken, controller.responderPropuestaCambio);
-router.patch("/:id/cambiar", verificarToken, controller.cambiarTurno);
+router.get("/", controller.getTurnos);
+router.get("/buscar", controller.buscarTurnos);
+router.get("/medico/:medicoId", controller.getTurnosByMedico);
+router.get("/paciente/:pacienteId/historial", controller.getHistorialPaciente);
+router.get("/medico/:medicoId/paciente/:pacienteId/historial", controller.getHistorialPacientePorMedico);
+router.get("/:id", controller.getTurnoById);
+router.post("/", controller.crearTurnoDisponible);
+router.patch("/:id/reservar", controller.reservarTurno);
+router.patch("/:id/cancelar-paciente", controller.cancelarTurnoPaciente);
+router.patch("/:id/cancelar-medico", controller.cancelarTurnoMedico);
+router.patch("/:id/realizado", controller.marcarRealizado);
+router.patch("/:id/propuesta-cambio", controller.proponerCambioFecha);
+router.patch("/:id/responder-cambio", controller.responderPropuestaCambio);
+router.patch("/:id/cambiar", controller.cambiarTurno);
 
 module.exports = router;
 
