@@ -1,18 +1,17 @@
 const express    = require("express");
 const router     = express.Router();
 const controller = require("../controllers/obraSocialController");
-const { verificarToken } = require("../middlewares/authHandler")
 
 // ─── ObraSocial ───────────────────────────────────────────────────────────────
-router.get("/", verificarToken, controller.getObrasSociales);
-router.get("/:id", verificarToken, controller.getObraSocialById);
-router.post("/", verificarToken, controller.createObraSocial);
+router.get("/", controller.getObrasSociales);
+router.get("/:id", controller.getObraSocialById);
+router.post("/", controller.createObraSocial);
 
 // ─── Planes de una obra social ────────────────────────────────────────────────
-router.get("/:id/planes", verificarToken, controller.getPlanesByObraSocial);
-router.get("/:id/planes/:planId", verificarToken, controller.getPlanById);
-router.post("/:id/planes", verificarToken, controller.createPlan);
-router.patch("/:id/planes/:planId", verificarToken, controller.updatePlan);
+router.get("/:id/planes", controller.getPlanesByObraSocial);
+router.get("/:id/planes/:planId", controller.getPlanById);
+router.post("/:id/planes", controller.createPlan);
+router.patch("/:id/planes/:planId", controller.updatePlan);
 
 module.exports = router;
 

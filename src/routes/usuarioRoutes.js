@@ -1,11 +1,10 @@
 const express = require("express");
 const router = express.Router();
 const controller = require("../controllers/usuarioController");
-const { verificarToken } = require("../middlewares/authHandler")
 
-router.get("/", verificarToken, controller.getUsuarios);
-router.get("/:id", verificarToken, controller.getUsuarioById);
-router.patch("/:id", verificarToken, controller.modificarUsuario);
+router.get("/", controller.getUsuarios);
+router.get("/:id", controller.getUsuarioById);
+router.patch("/:id", controller.modificarUsuario);
 router.post("/login", controller.login);
 router.post("/", controller.crearUsuario);
 
