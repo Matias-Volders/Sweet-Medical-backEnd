@@ -1,13 +1,14 @@
 const express    = require("express");
 const router     = express.Router();
 const controller = require("../controllers/notificacionController");
+const { verificarToken } = require("../middlewares/authHandler")
 
-router.get("/usuario/:usuarioId/leidas", controller.getLeidas);
-router.get("/usuario/:usuarioId/no-leidas", controller.getNoLeidas);
-router.patch("/:notificacionId/leida", controller.marcarComoLeida);
+router.get("/usuario/:usuarioId/leidas", verificarToken, controller.getLeidas);
+router.get("/usuario/:usuarioId/no-leidas", verificarToken, controller.getNoLeidas);
+router.patch("/:notificacionId/leida", verificarToken, controller.marcarComoLeida);
 
 // endpoint para testear
-router.post("/usuario/:usuarioId/recordatorios", controller.generarRecordatoriosManiana);
+router.post("/usuario/:usuarioId/recordatorios", verificarToken, controller.generarRecordatoriosManiana);
 
 
 

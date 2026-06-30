@@ -1,12 +1,13 @@
 const express = require("express")
 const router = express.Router();
 const controller = require("../controllers/servicioController");
+const { verificarToken } = require("../middlewares/authHandler")
 
-router.get("/", controller.getServicios);
-router.get("/:id", controller.getServicioById);
-router.post("/", controller.crearServicio);
-router.patch("/:id", controller.update);
-router.patch("/:id/estado", controller.updateEstado)
+router.get("/", verificarToken, controller.getServicios);
+router.get("/:id", verificarToken, controller.getServicioById);
+router.post("/", verificarToken, controller.crearServicio);
+router.patch("/:id", verificarToken, controller.update);
+router.patch("/:id/estado", verificarToken, controller.updateEstado)
 
 module.exports = router;
 

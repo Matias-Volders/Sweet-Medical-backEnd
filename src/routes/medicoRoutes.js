@@ -3,16 +3,17 @@ const router     = express.Router();
 const controller = require("../controllers/medicoController");
 const disponibilidadController = require("../controllers/disponibilidadController");
 const turnoController = require("../controllers/turnoController");
+const { verificarToken } = require("../middlewares/authHandler")
 
-router.get("/",                          controller.getMedicos);
-router.get("/:medicoId/pacientes/:pacienteId/historial", turnoController.getHistorialPacientePorMedico);
-router.get("/:id",                       controller.getMedicoById);
-router.get(`/:id/disponibilidad`,        disponibilidadController.getDisponibilidadByMedico);
-router.post("/",                         controller.createMedico);
-router.patch("/:id",                     controller.updateMedico);
-router.delete("/:id",                    controller.deleteMedico);
-router.post("/:id/servicios", controller.agregarServicio);
-router.delete("/:id/servicios/:servicioId", controller.removerServicio);
+router.get("/", verificarToken, controller.getMedicos);
+router.get("/:medicoId/pacientes/:pacienteId/historial", verificarToken, turnoController.getHistorialPacientePorMedico);
+router.get("/:id", verificarToken, controller.getMedicoById);
+router.get(`/:id/disponibilidad`, verificarToken, disponibilidadController.getDisponibilidadByMedico);
+router.post("/", verificarToken, controller.createMedico);
+router.patch("/:id", verificarToken, controller.updateMedico);
+router.delete("/:id", verificarToken, controller.deleteMedico);
+router.post("/:id/servicios", verificarToken, controller.agregarServicio);
+router.delete("/:id/servicios/:servicioId", verificarToken, controller.removerServicio);
 
 module.exports = router;
 

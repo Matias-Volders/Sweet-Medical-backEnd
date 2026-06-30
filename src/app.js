@@ -21,7 +21,6 @@ const usuarioRoutes     = require("./routes/usuarioRoutes");
 const { notFoundHandler } = require("./middlewares/notFoundHandler");
 const { errorLogger }     = require("./middlewares/errorLogger");
 const { errorHandler }    = require("./middlewares/errorHandler");
-const { authHandler }     = require("./middlewares/authHandler")
 
 const app = express();
 
