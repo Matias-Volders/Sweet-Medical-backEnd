@@ -7,6 +7,22 @@ jest.mock("../../src/utils/mongoUtils");
 jest.mock("../../src/services/servicioService");
 jest.mock("../../src/services/obraSocialService");
 
+jest.mock("../../src/services/notificacionServices", () => ({
+    notificarTurnoReservado: jest.fn().mockResolvedValue(undefined),
+    notificarTurnoCanceladoPaciente: jest.fn().mockResolvedValue(undefined),
+    notificarTurnoCanceladoMedico: jest.fn().mockResolvedValue(undefined),
+    notificarTurnoAceptado: jest.fn().mockResolvedValue(undefined),
+    crearNotificacion: jest.fn().mockResolvedValue(undefined),
+}));
+
+jest.mock("../../src/models/Notificacion", () => ({
+    TipoNotificacion: {
+        PROPUESTA_CAMBIO: "PROPUESTA_CAMBIO",
+        PROPUESTA_ACEPTADA: "PROPUESTA_ACEPTADA",
+        PROPUESTA_RECHAZADA: "PROPUESTA_RECHAZADA",
+    }
+}));
+
 const turnoRepo          = require("../../src/repositories/turnoRepository");
 const disponibilidadRepo = require("../../src/repositories/disponibilidadRepository");
 const validacionesUtils  = require("../../src/utils/validacionesUtils");
