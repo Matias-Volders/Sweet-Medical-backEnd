@@ -11,6 +11,8 @@ router.get(`/:id/disponibilidad`,        disponibilidadController.getDisponibili
 router.post("/",                         controller.createMedico);
 router.patch("/:id",                     controller.updateMedico);
 router.delete("/:id",                    controller.deleteMedico);
+router.post("/:id/servicios", controller.agregarServicio);
+router.delete("/:id/servicios/:servicioId", controller.removerServicio);
 
 module.exports = router;
 
