@@ -5,6 +5,7 @@ const mongoose = require("mongoose");
 const { MongoMemoryServer } = require("mongodb-memory-server");
 const Paciente = require('../../src/db/schemas/PacienteSchema');
 const app = require("../../src/app");
+const jwt = require('jsonwebtoken');
 
 let mongod;
 
@@ -30,6 +31,11 @@ const crearFechaFutura = (hora = 10, minutos = 0) => {
 const obtenerDiaSemana = (fecha) => {
     return DIAS_SEMANA[fecha.getDay()];
 };
+
+const token = jwt.sign(
+    { id: "000000000000000000000001", rol: "MEDICO" },
+    process.env.JWT_SECRET || "mi_clave_secreta"
+);
 
 beforeAll(async () => {
     mongod = await MongoMemoryServer.create();
@@ -63,6 +69,7 @@ describe("TurnoController - Integración", () => {
 
         const res = await request(app)
             .get('/turnos/buscar')
+            .set("Authorization", `Bearer ${token}`)
             .query({ pacienteId: paciente._id.toString(), estado: 'DISPONIBLE', page: 1, limit: 5});
         console.log(res.status, res.body);
         expect(res.status).toBe(200);
@@ -74,6 +81,7 @@ describe("TurnoController - Integración", () => {
     test("POST /disponibilidades debería crear una disponibilidad para un médico", async () => {
         const servicioRes = await request(app)
             .post("/servicios")
+            .set("Authorization", `Bearer ${token}`)
             .send({
                 nombre: "Cardiología",
                 tipo: "ESPECIALIDAD",
@@ -85,6 +93,7 @@ describe("TurnoController - Integración", () => {
 
         const medicoRes = await request(app)
             .post("/medicos")
+            .set("Authorization", `Bearer ${token}`)
             .send({
                 nombre: "Dra. Gómez",
                 matricula: "MN12345",
@@ -100,6 +109,7 @@ describe("TurnoController - Integración", () => {
 
         const disponibilidadRes = await request(app)
             .post("/disponibilidades")
+            .set("Authorization", `Bearer ${token}`)
             .send({
                 medicoId: medicoRes.body._id,
                 servicioId: servicioRes.body._id,
@@ -119,6 +129,7 @@ describe("TurnoController - Integración", () => {
     test("POST /turnos debería crear un turno disponible si existe disponibilidad médica", async () => {
         const servicioRes = await request(app)
             .post("/servicios")
+            .set("Authorization", `Bearer ${token}`)
             .send({
                 nombre: "Dermatología",
                 tipo: "ESPECIALIDAD",
@@ -128,6 +139,7 @@ describe("TurnoController - Integración", () => {
 
         const medicoRes = await request(app)
             .post("/medicos")
+            .set("Authorization", `Bearer ${token}`)
             .send({
                 nombre: "Dr. Pérez",
                 matricula: "MN67890",
@@ -141,6 +153,7 @@ describe("TurnoController - Integración", () => {
 
         await request(app)
             .post("/disponibilidades")
+            .set("Authorization", `Bearer ${token}`)
             .send({
                 medicoId: medicoRes.body._id,
                 servicioId: servicioRes.body._id,
@@ -151,6 +164,7 @@ describe("TurnoController - Integración", () => {
 
         const turnoRes = await request(app)
             .post("/turnos")
+            .set("Authorization", `Bearer ${token}`)
             .send({
                 medicoId: medicoRes.body._id,
                 servicioId: servicioRes.body._id,
