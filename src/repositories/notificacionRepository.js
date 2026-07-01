@@ -2,11 +2,11 @@ const NotificacionSchema = require("../db/schemas/NotificacionSchema");
 
 const getLeidasByUserId = (id) => NotificacionSchema.find({
     destinatario: id,
-    leida: true });
+    leida: true }).sort({createdAt: -1});
 
 const getNoLeidasByUserId = (id) => NotificacionSchema.find({
     destinatario: id,
-    leida: false });
+    leida: false }).sort({createdAt: -1});
 
 const marcarComoLeida = (id) => NotificacionSchema.findByIdAndUpdate(
         id,
