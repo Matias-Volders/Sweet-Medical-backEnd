@@ -21,10 +21,18 @@ const create = (data) => NotificacionSchema.create(data);
 
 const getById = (id) => NotificacionSchema.findById(id);
 
+const existeRecordatorio = (turnoId, destinatario) =>
+    NotificacionSchema.findOne({
+        turnoId,
+        destinatario,
+        tipo: "RECORDATORIO",
+    });
+
 module.exports = {
     create,
     getLeidasByUserId,
     getNoLeidasByUserId,
     marcarComoLeida,
     getById,
+    existeRecordatorio,
 };
