@@ -79,6 +79,10 @@ const buscarTurnos = async ({ filtros = {}, paginacion = {}, orden = {}, pacient
 
     filtros.estado = "DISPONIBLE";
 
+    if (!filtros.fechaDesde && !filtros.fechaHoraDesde) {
+        filtros.fechaHoraDesde = new Date();
+    }
+
     const { resultados, ...paginacionMeta } = await turnoRepo.buscar({
         filtros,
         paginacion,
