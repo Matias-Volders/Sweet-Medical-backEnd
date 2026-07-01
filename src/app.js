@@ -8,6 +8,9 @@ const express         = require("express");
 const swaggerUi       = require("swagger-ui-express");
 const swaggerSpec     = require("./config/swagger");
 
+const dns = require("dns");
+dns.setServers(["8.8.8.8", "1.1.1.1"]);
+
 const turnoRoutes          = require("./routes/turnoRoutes");
 const disponibilidadRoutes = require("./routes/disponibilidadRoutes");
 const medicoRoutes         = require("./routes/medicoRoutes");
@@ -45,7 +48,7 @@ app.post("/pacientes",      pacienteController.createPaciente);
 
 // descomentar en produccion
 //  Protegidas (piden token)
-/* app.use(verificarToken);
+app.use(verificarToken);
 
 app.use("/turnos",           turnoRoutes);
 app.use("/disponibilidades", disponibilidadRoutes);
@@ -54,11 +57,11 @@ app.use("/pacientes",        pacienteRoutes);
 app.use("/servicios",        servicioRoutes);
 app.use("/obras-sociales",   obraSocialRoutes);
 app.use("/usuarios",         usuarioRoutes);
-app.use("/notificaciones",   notificacionRoutes);  */
+app.use("/notificaciones",   notificacionRoutes);
 
 
  // Eliminar en producción no pide jwt
-app.use("/turnos",           turnoRoutes);
+/*app.use("/turnos",           turnoRoutes);
 app.use("/disponibilidades", disponibilidadRoutes);
 app.use("/medicos",          medicoRoutes);
 app.use("/pacientes",        pacienteRoutes);
@@ -66,7 +69,7 @@ app.use("/servicios",        servicioRoutes);
 app.use("/obras-sociales",   obraSocialRoutes);
 app.use("/usuarios",         usuarioRoutes);
 app.use("/notificaciones",   notificacionRoutes); 
-
+*/
 app.use(notFoundHandler);
 app.use(errorLogger);
 app.use(errorHandler);
