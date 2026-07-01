@@ -2,7 +2,7 @@
 FROM node:20-alpine
 
 # Directorio de trabajo dentro del contenedor
-WORKDIR /app
+WORKDIR /src
 
 # Copiamos primero los archivos de dependencias para aprovechar la cache de Docker
 COPY package*.json ./
@@ -17,4 +17,4 @@ COPY . .
 # Asegurate de que tu server.js / index.js use: const PORT = process.env.PORT || 3000;
 EXPOSE 3000
 
-CMD ["node", "index.js"]
+CMD ["node", "server.js"]
