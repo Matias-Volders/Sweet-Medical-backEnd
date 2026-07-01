@@ -35,6 +35,7 @@ app.use(express.json());
 const allowedOrigins = [
     "http://localhost:3000",
     process.env.FRONTEND_URL,
+    "https://two026-1c-frontend-mn-grupo-12.onrender.com",
 ].filter(Boolean);
 
 app.use(cors({
