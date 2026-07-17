@@ -18,4 +18,18 @@ const remove = (id) => MedicoSchema.findByIdAndDelete(id);
 
 const getByServicio = (servicioId) => MedicoSchema.find({ servicios: servicioId });
 
-module.exports = { getAll, getById, getByMatricula, getByUsuario, getByServicio, create, update, remove };
+const agregarServicio = (medicoId, servicioId) =>
+    MedicoSchema.findByIdAndUpdate (
+        medicoId,
+        { $addToSet: {servicios: servicioId} },
+        { new: true }
+    ).populate("servicios");
+
+const removerServicio = (medicoId, servicioId) =>
+    MedicoSchema.findByIdAndUpdate(
+        medicoId,
+        { $pull: {servicios: servicioId} },
+        { new: true }
+    ).populate("servicios");
+
+module.exports = { getAll, getById, getByMatricula, getByUsuario, getByServicio, create, update, remove, agregarServicio, removerServicio };

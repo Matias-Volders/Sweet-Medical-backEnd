@@ -32,4 +32,18 @@ const deleteMedico = async (req, res, next) => {
     } catch (e) { next(e); }
 };
 
-module.exports = { getMedicos, getMedicoById, createMedico, updateMedico, deleteMedico };
+const agregarServicio = async (req, res, next) => {
+    try {
+            const medico = await service.agregarServicio(req.params.id, req.body.servicioId) ;
+            res.json(medico);
+        } catch (e) { next(e); }
+}
+
+const removerServicio = async (req, res, next) => {
+    try {
+        const medico = await service.removerServicio(req.params.id, req.params.servicioId);
+        res.status(204).send();
+    } catch (e) { next(e); }
+}
+
+module.exports = { getMedicos, getMedicoById, createMedico, updateMedico, deleteMedico, agregarServicio, removerServicio };

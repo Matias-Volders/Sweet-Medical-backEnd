@@ -1,6 +1,5 @@
 const express = require("express");
 const controller = require("../controllers/pacienteController");
-
 const router = express.Router();
 
 router.get("/", controller.getPacientes);

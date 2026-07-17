@@ -133,7 +133,10 @@ const generarRecordatoriosManiana = async (usuarioId) => {
     const { resultados } = await turnoRepo.buscar({ filtros });
 
     for (const turno of resultados) {
-        await notificarRecordatorioTurno(turno, usuarioId);
+        const yaExiste = await repo.existeRecordatorio(turno._id, usuarioId);
+        if (!yaExiste) {
+            await notificarRecordatorioTurno(turno, usuarioId);
+        }
     }
 
     return resultados;

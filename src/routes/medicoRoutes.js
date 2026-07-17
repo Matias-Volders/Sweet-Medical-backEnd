@@ -4,13 +4,15 @@ const controller = require("../controllers/medicoController");
 const disponibilidadController = require("../controllers/disponibilidadController");
 const turnoController = require("../controllers/turnoController");
 
-router.get("/",                          controller.getMedicos);
+router.get("/", controller.getMedicos);
 router.get("/:medicoId/pacientes/:pacienteId/historial", turnoController.getHistorialPacientePorMedico);
-router.get("/:id",                       controller.getMedicoById);
-router.get(`/:id/disponibilidad`,        disponibilidadController.getDisponibilidadByMedico);
-router.post("/",                         controller.createMedico);
-router.patch("/:id",                     controller.updateMedico);
-router.delete("/:id",                    controller.deleteMedico);
+router.get("/:id", controller.getMedicoById);
+router.get(`/:id/disponibilidad`, disponibilidadController.getDisponibilidadByMedico);
+router.post("/", controller.createMedico);
+router.patch("/:id", controller.updateMedico);
+router.delete("/:id", controller.deleteMedico);
+router.post("/:id/servicios", controller.agregarServicio);
+router.delete("/:id/servicios/:servicioId", controller.removerServicio);
 
 module.exports = router;
 

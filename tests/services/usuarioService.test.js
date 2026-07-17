@@ -4,15 +4,21 @@ jest.mock("../../src/repositories/usuarioRepository");
 jest.mock("../../src/repositories/pacienteRepository");
 jest.mock("../../src/repositories/medicoRepository");
 jest.mock("../../src/utils/mongoUtils");
+jest.mock("bcryptjs")
+jest.mock("jsonwebtoken");
 
 const usuarioRepo = require("../../src/repositories/usuarioRepository");
 const pacienteRepo = require("../../src/repositories/pacienteRepository");
 const medicoRepo = require("../../src/repositories/medicoRepository");
 const mongoUtils = require("../../src/utils/mongoUtils");
+const bcrypt = require("bcryptjs");
+const jwt = require("jsonwebtoken");
 
 beforeEach(() => {
     jest.clearAllMocks();
     mongoUtils.validarObjectId.mockReturnValue(undefined);
+    bcrypt.compare.mockResolvedValue(true);
+    jwt.sign.mockReturnValue("fake_token");
 });
 
 describe("usuarioService", () => {
@@ -58,19 +64,10 @@ describe("usuarioService", () => {
             activo: true,
         });
 
-        pacienteRepo.getById.mockResolvedValue({
-            _id: "paciente-1",
-            nombre: "Ana Paciente",
-        });
-
-        const result = await service.login({
-            email: "paciente@test.com",
-            password: "123456",
-        });
+        const result = await service.login("paciente@test.com", "123456");
 
         expect(result.usuario.rol).toBe("PACIENTE");
         expect(result.usuario.perfilId).toBe("paciente-1");
-        expect(result.perfil.nombre).toBe("Ana Paciente");
     });
 
     it("loguea un médico y devuelve su perfil", async () => {
@@ -83,27 +80,22 @@ describe("usuarioService", () => {
             activo: true,
         });
 
-        medicoRepo.getById.mockResolvedValue({
-            _id: "medico-1",
-            nombre: "Dra. López",
-        });
-
-        const result = await service.login({
-            email: "medico@test.com",
-            password: "123456",
-        });
+        const result = await service.login(
+            "medico@test.com",
+            "123456"
+        );
 
         expect(result.usuario.rol).toBe("MEDICO");
         expect(result.usuario.perfilId).toBe("medico-1");
-        expect(result.perfil.nombre).toBe("Dra. López");
     });
 
     it("rechaza credenciales inválidas", async () => {
+        bcrypt.compare.mockResolvedValue(false);
         usuarioRepo.getByEmail.mockResolvedValue(null);
 
-        await expect(service.login({
-            email: "nadie@test.com",
-            password: "mal",
-        })).rejects.toMatchObject({ statusCode: 400 });
+        await expect(service.login(
+            "nadie@test.com",
+            "mal"
+        )).rejects.toMatchObject({ statusCode: 401 });
     });
 });

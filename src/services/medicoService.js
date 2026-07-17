@@ -2,6 +2,7 @@ const medicoRepo = require("../repositories/medicoRepository");
 const usuarioService = require("../services/usuarioService");
 const { BadRequestError, NotFoundError, ConflictError } = require("../errors/AppError");
 const usuarioRepo = require("../repositories/usuarioRepository");
+const servicioService = require("./servicioService");
 
 const getMedicos = async ({ servicioId } = {}) => {
     if (servicioId) return medicoRepo.getByServicio(servicioId);
@@ -76,4 +77,24 @@ const deleteMedico = async (id) => {
     await medicoRepo.remove(id);
 };
 
-module.exports = { getMedicos, getMedicoById, createMedico, updateMedico, deleteMedico };
+const agregarServicio = async (medicoId, servicioId) => {
+    const medico = await medicoRepo.getById(medicoId);
+    if (!medico) throw new NotFoundError("Médico no encontrado");
+
+    await servicioService.getServicioById(servicioId);
+
+    if (medico.servicios.map(s => s.toString()).includes(servicioId)) {
+        throw new ConflictError("El médico ya tiene este servicio.");
+    }
+
+    return medicoRepo.agregarServicio(medicoId, servicioId);
+};
+
+const removerServicio = async (medicoId, servicioId) => {
+    const medico = await medicoRepo.getById(medicoId);
+    if (!medico) throw new NotFoundError("Médico no encontrado");
+
+    return medicoRepo.removerServicio(medicoId, servicioId);
+}
+
+module.exports = { getMedicos, getMedicoById, createMedico, updateMedico, deleteMedico, agregarServicio, removerServicio };

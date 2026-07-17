@@ -24,6 +24,15 @@ const crearUsuario = async (req, res, next) => {
     }
 };
 
+const modificarUsuario = async (req, res, next) => {
+    try {
+        const actualizado = await service.modificarUsuario(req.params.id, req.body.email);
+        res.status(200).json(actualizado);
+    } catch (e) {
+        next(e);
+    }
+};
+
 const login = async (req, res, next) => {
     setTimeout(async () => {
         try {
@@ -41,4 +50,5 @@ module.exports = {
     getUsuarioById,
     crearUsuario,
     login,
+    modificarUsuario
 };
